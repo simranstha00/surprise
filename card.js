@@ -31,6 +31,14 @@ var page  = 0;                 /* which leaf is face up on the right */
 var busy  = false;             /* true while something is animating */
 var timers = [];
 
+/* Which spread the pop-up belongs to. Found from the data-popup attribute
+   in index.html rather than written in here as a number, so moving the
+   attribute to a different page moves the pop-up, and adding pages before
+   it can't quietly point this at the wrong one. */
+var popupLeaf  = document.querySelector('.leaf[data-popup]');
+var popupPage  = popupLeaf ? leaves.indexOf(popupLeaf) : -1;
+var popupTimer = null;
+
 
 /* ---------- scenes ---------------------------------------- */
 
@@ -176,11 +184,32 @@ function turn(dir){
   later(function(){ stack(); busy = false; }, TURN_MS);
 }
 
+/* The pop-up stands only while its own spread is the one showing.
+
+   Going TO it waits out the page turn first, so the cutout starts rising
+   as the page lands rather than through it. Going AWAY takes it down at
+   once — the fold takes .35s against a .98s turn, so it is flat and gone
+   well before the turning page sweeps over where it stood.
+
+   Clearing the pending rise on the way out is what stops a cutout that was
+   on its way up from arriving on a page he has already left. */
+
+function setPopup(){
+  if (popupPage < 0) return;                 /* no page is marked data-popup */
+  clearTimeout(popupTimer);
+  if (page === popupPage) {
+    popupTimer = setTimeout(function(){ body.classList.add('popped'); }, TURN_MS);
+  } else {
+    body.classList.remove('popped');
+  }
+}
+
 function update(){
   prevBtn.disabled = page === 0;
   nextBtn.disabled = page >= leaves.length - 1;
   counter.textContent = (page + 1) + ' / ' + leaves.length;
   body.classList.toggle('shut', page === 0);
+  setPopup();
 }
 
 nextBtn.addEventListener('click', function(){ turn(1); });
