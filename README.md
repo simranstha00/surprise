@@ -1,8 +1,8 @@
 # The birthday card
 
-A card that opens in a browser. A short loading screen → an envelope he
-clicks → your drawing rises out of it → it fills the screen and becomes a
-card he turns the pages of.
+A card that opens in a browser. A loading screen with your art behind it →
+an envelope he clicks → your goofy drawing rises out of it → it settles as
+the closed cover of a card → and he turns the pages.
 
 Built as plain HTML, CSS and JavaScript on purpose: **there is nothing to
 install and nothing to build.** Edit a file, save it, refresh the browser.
@@ -40,24 +40,38 @@ search for **Live Server**, install it. Then right-click `index.html` →
 
 ## Your drawings
 
-Put it in the `assets` folder with exactly this name:
+Three of them. Put them in the `assets` folder with exactly these names:
 
 | Where it shows | File to create | Good size |
 |----------------|----------------|-----------|
-| Inside the envelope, and page 1 | `assets/drawing.png` | around 1200 × 760 |
+| Behind the loading screen | `assets/loading.png` | around 2400 × 1500, landscape |
+| Out of the envelope, and the card's cover | `assets/cover.png` | around 1080 × 1360, portrait |
+| The last page | `assets/last-page.png` | around 1080 × 1360, portrait |
 
-That one file does double duty: it's what rises out of the envelope, and
-it's the first page of the card.
+`cover.png` does double duty on purpose: it's what rises out of the
+envelope *and* the cover the card is closed on, because it's meant to be
+the same picture. One file, so they can't drift apart.
 
-PNG, and transparent background if you can — it'll sit on the dark
-background and look like it belongs there.
+The two card drawings are **portrait** — taller than they are wide — because
+that's the shape of a card page. Draw them that way round and nothing gets
+cropped. The loading one is landscape, because it fills his whole window.
 
-Until that file exists you'll see a pretty striped placeholder saying
-"your drawing goes here". That's deliberate: the card works from day one,
-and the placeholder vanishes the moment you drop the real file in. **You
-don't have to change any code** — just match the filename.
+PNG, and transparent background if you can, for the two card drawings —
+they sit on the dark background and will look like they belong there. The
+loading one covers the screen, so transparency does nothing for it; if
+yours is photographic rather than drawn, save it as `loading.jpg` instead
+and change that one word in `index.html` under **SCENE 1**.
 
-Photos for the inside pages go in `assets/photos/`.
+Until a file exists you'll see a pretty striped placeholder saying what
+belongs there. That's deliberate: the card works from day one, and each
+placeholder vanishes the moment you drop the real file in. **You don't
+have to change any code** — just match the filename.
+
+The loading background is the one exception: if it's missing, you simply
+get the plain dark background instead of a placeholder, because a
+placeholder stretched across the whole screen would look like a mistake.
+
+Photos, if you add a page with one, go in `assets/photos/`.
 
 ---
 
@@ -88,6 +102,19 @@ Copy a whole `<article class="leaf">` … `</article>` block, paste it after
 the last one, change the words inside. That's it — the arrows and the page
 counter pick it up by themselves.
 
+### A page that is nothing but a picture
+
+Like the cover and the last page. Drop the file in `assets/` and point at it:
+
+```html
+<article class="leaf">
+  <div class="face front face-art">
+    <img src="assets/YOUR-FILE.png" alt="">
+  </div>
+  <div class="face back"></div>
+</article>
+```
+
 ### A page with a photo
 
 ```html
@@ -112,8 +139,8 @@ Top of `style.css`, the block under `the palette`. Change the colour codes
 and refresh. `--paper` is the page, `--ink` your words, `--accent` the
 headings, the `--env-*` three are the envelope.
 
-Worth doing *after* your drawing exists, so the card sits behind it rather
-than fighting it.
+Worth doing *after* your drawings exist, so the card sits behind them
+rather than fighting them.
 
 ---
 

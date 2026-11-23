@@ -51,11 +51,12 @@ function placeholder(img, text){
     <div id="envelope" role="button" tabindex="0" aria-label="Open the card">
       <div class="env-shell env-back"></div>
 
-      <!-- The drawing that rises out of the envelope.
-           Put it at assets/drawing.png -->
+      <!-- The goofy drawing that rises out of the envelope. It is also
+           the card's cover, so it's one file in two places.
+           Put it at assets/cover.png -->
       <div class="letter">
-        <img class="letter-art" src="assets/drawing.png" alt=""
-             onerror="placeholder(this, 'your drawing goes here')">
+        <img class="letter-art" src="assets/cover.png" alt=""
+             onerror="placeholder(this, 'your goofy drawing goes here')">
       </div>
 
       <div class="env-shell env-front"></div>
@@ -76,13 +77,15 @@ function placeholder(img, text){
       <div id="leaves">
 
         <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             PAGE 1 — the drawing he just watched come out.
-             Leave this one as it is.
+             THE COVER — the goofy drawing he just watched rise out of
+             the envelope. Same file as the one above, on purpose: it's
+             the same picture, so it has to be the same file.
+             The card starts closed on this. Leave it as it is.
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
         <article class="leaf">
           <div class="face front face-art">
-            <img src="assets/drawing.png" alt=""
-                 onerror="placeholder(this, 'your drawing goes here')">
+            <img src="assets/cover.png" alt=""
+                 onerror="placeholder(this, 'your goofy drawing goes here')">
           </div>
           <div class="face back"></div>
         </article>
@@ -111,21 +114,15 @@ function placeholder(img, text){
 
 
         <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             PAGE 3  —  a page with a photo on it
-             Put the photo in assets/photos/ and change the filename
-             below to match. Change or delete the caption.
+             THE LAST PAGE — your second drawing, filling the page.
+             Put it at assets/last-page.png
+             Want a page with a photo and a caption instead? README.md
+             has that block to copy.
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
         <article class="leaf">
-          <div class="face front">
-            <h2>Us</h2>
-
-            <figure>
-              <img src="assets/photos/one.jpg" alt=""
-                   onerror="placeholder(this, 'drop a photo in assets/photos/')">
-              <figcaption>A caption for the photo. Or delete this line.</figcaption>
-            </figure>
-
-            <p>And something to say about it.</p>
+          <div class="face front face-art">
+            <img src="assets/last-page.png" alt=""
+                 onerror="placeholder(this, 'your second drawing goes here')">
           </div>
           <div class="face back"></div>
         </article>
