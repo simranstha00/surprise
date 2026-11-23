@@ -349,12 +349,19 @@ body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55
 /* the right half: two notes, then the signoff beside a sticker */
 .scrap-right { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .75fr); }
 
-/* a near-empty page: one tile, floated in the middle of all that paper */
+/* a near-empty page: one tile, floated in the middle of all that paper.
+   The tile sizes to its words rather than stretching — a single line in a
+   page-sized card reads as a mistake, not as quiet. */
 .face.scrap-quiet {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   place-content: center;
   padding: 34px 44px;
+}
+.face.scrap-quiet .tile {
+  align-self: center;
+  justify-self: center;
+  max-width: 330px;
 }
 
 /* a tile spanning both columns */
@@ -711,9 +718,27 @@ body.popped .popup-shadow {
   .face h2 { font-size: 2rem; }
   .face p  { font-size: 1.05rem; }
   .page-under::after { display: none; }
+
+  /* A spread needs two pages side by side and there is only room for one,
+     so the halves become two pages he turns through one after the other.
+     Tiles stack in a single column rather than being crushed into two. */
+  .face.scrap { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 26px 22px; }
+  .photo-cluster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile.note p { font-size: 1.12rem; }
+
+  /* The pop-up centres on the page instead of the crease — at this width
+     there is no crease to fold out of, so the V-fold brace goes with it. */
+  #popup {
+    width: 230px; height: 230px;
+    margin-left: -115px;
+    bottom: 26%;
+  }
+  .popup-brace { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .leaf, .letter, .env-flap, .scene, .load-dots span,
-  #book, .page-under, .leaf:first-child .face.front { transition-duration: .01ms !important; animation: none !important; }
+  #book, .page-under, .leaf:first-child .face.front,
+  /* the cutout is simply already standing — no fold, no spring */
+  #popup, .popup-art, .popup-brace, .popup-shadow { transition-duration: .01ms !important; animation: none !important; }
 }

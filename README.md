@@ -2,7 +2,8 @@
 
 A card that opens in a browser. A loading screen with your art behind it →
 an envelope he clicks → your goofy drawing rises out of it → it settles as
-the closed cover of a card → and he turns the pages.
+the closed cover of a card → he turns the pages → and on the last one, a
+cutout stands up off the crease like a real pop-up card.
 
 Built as plain HTML, CSS and JavaScript on purpose: **there is nothing to
 install and nothing to build.** Edit a file, save it, refresh the browser.
@@ -40,13 +41,21 @@ search for **Live Server**, install it. Then right-click `index.html` →
 
 ## Your drawings
 
-Three of them. Put them in the `assets` folder with exactly these names:
+Four of them, plus photos. Put them in the `assets` folder with exactly
+these names:
 
 | Where it shows | File to create | Good size |
 |----------------|----------------|-----------|
 | Behind the loading screen | `assets/loading.png` | around 2400 × 1500, landscape |
 | Out of the envelope, and the card's cover | `assets/cover.png` | around 1080 × 1360, portrait |
-| The last page | `assets/last-page.png` | around 1080 × 1360, portrait |
+| A page further in | `assets/last-page.png` | around 1080 × 1360, portrait |
+| The pop-up that stands up at the end | `assets/popup.png` | around 900 × 900, square |
+| Photos, in the cluster on the first spread | `assets/photos/01.jpg` … `04.jpg` | square-ish, any size |
+
+**`popup.png` has to be a cutout** — a PNG with a genuinely transparent
+background, not a white square. You see its edges standing up off the
+paper, so a white background would show as a white card around it. The one
+in there now is a placeholder kitten; swap it for yours.
 
 `cover.png` does double duty on purpose: it's what rises out of the
 envelope *and* the cover the card is closed on, because it's meant to be
@@ -71,7 +80,32 @@ The loading background is the one exception: if it's missing, you simply
 get the plain dark background instead of a placeholder, because a
 placeholder stretched across the whole screen would look like a mistake.
 
-Photos, if you add a page with one, go in `assets/photos/`.
+---
+
+## The one confusing thing: a spread is two articles
+
+When the card is open he sees **two** pages at once — a left and a right.
+That pair is a *spread*, and the card's comments number them: SPREAD 1,
+SPREAD 2, SPREAD 3.
+
+Here's the part to know, because it will catch you out once:
+
+> **A spread's left half lives in the article ABOVE the one holding its
+> right half.**
+
+That's not a quirk — it's how a real book works. The page on the left is
+the *back* of the sheet he just turned. So in `index.html`:
+
+```html
+<article class="leaf">
+  <div class="face front"> … the RIGHT page of this spread … </div>
+  <div class="face back">  … the LEFT page of the NEXT spread … </div>
+</article>
+```
+
+You never have to work this out yourself. **Every face has a comment above
+it saying exactly which spread and which half it is** — read the comment,
+not the structure.
 
 ---
 
@@ -130,6 +164,92 @@ Like the cover and the last page. Drop the file in `assets/` and point at it:
   <div class="face back"></div>
 </article>
 ```
+
+---
+
+## Pages made of pieces
+
+The first spread isn't paragraphs — it's a scrapbook: a banner, a cluster
+of photos, note cards, a sticker. Each piece is a **tile**, and you build a
+page by pasting tiles in.
+
+A page becomes a scrapbook page by having `scrap` in its class, plus a
+layout — `scrap-left`, `scrap-right` or `scrap-quiet`. Those are already
+set; you just add tiles inside.
+
+**A note card** — handwriting on tinted paper, with a strip of tape:
+
+```html
+<div class="tile note">
+  <p>Whatever you want to say here.</p>
+</div>
+```
+
+**A photo** — put the file in `assets/photos/`:
+
+```html
+<figure class="tile photo">
+  <img src="assets/photos/05.jpg" alt="">
+  <figcaption>Optional caption, or delete this line.</figcaption>
+</figure>
+```
+
+**The photo cluster** — the group on the first spread. There's nothing
+magic about four: delete a `<figure>` or paste another one in and the
+cluster re-arranges itself. Nothing else needs changing.
+
+**A sticker** — a cutout with no frame. The heart that's in there is drawn
+in CSS so the card looks finished before you've made any art. Swap it for
+your own whenever you like:
+
+```html
+<div class="tile sticker">
+  <img src="assets/my-sticker.png" alt="">
+</div>
+```
+
+**The banner** — one `<span>` per letter. `<i class="brk"></i>` starts a
+new string, so HAPPY hangs above BIRTHDAY.
+
+### Tilting a tile
+
+Every tile is already tilted a little, by its position, so a page looks
+hand-placed without you doing anything. To set one yourself:
+
+```html
+<div class="tile note" style="--rot:-4deg">
+```
+
+Minus leans left, plus leans right.
+
+### If a note starts scrolling
+
+A page is a fixed sheet of paper, so the tiles can't push past its edge —
+they'd fall off. Instead, a note with more words than fit starts scrolling
+inside itself. **That's the page telling you to start a new one.** Either
+shorten it, or copy an `<article class="leaf">` block and carry on there.
+
+---
+
+## The pop-up
+
+The last spread has a cutout that lies folded flat until he turns to it,
+then springs up off the crease, with a paper brace behind it and a shadow
+on the page under it.
+
+Two things control it, both in `index.html`:
+
+- **Which page it stands on** — the `data-popup` on one of the
+  `<article class="leaf">` lines. Move that word to a different article
+  and the pop-up moves with it. Nothing else to change.
+- **What stands up** — `assets/popup.png`. A cutout, as above.
+
+The pages either side of it are deliberately bare. Anything you put there
+would be standing behind the cutout.
+
+> If someone has "reduce motion" switched on in their system settings, the
+> cutout is simply already standing when he gets there — no fold, no
+> spring. Same for every other animation in the card.
 
 ---
 
