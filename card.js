@@ -94,15 +94,39 @@ function openEnvelope(){
     return;
   }
 
-  /* step two: it breaks out of the envelope and fills the screen */
+  /* step two: it breaks out of the envelope and settles onto the cover */
   if (!body.classList.contains('opened')) {
     busy = true;
 
-    /* how much it has to grow to cover his window, whatever size it is */
-    var w = letter.offsetWidth || 1;
-    var h = letter.offsetHeight || 1;
-    var fill = Math.max(window.innerWidth / w, window.innerHeight / h) * 1.08;
-    document.documentElement.style.setProperty('--fill-scale', fill.toFixed(3));
+    /* Where the drawing is now, and where the cover is sitting. Measured
+       here, when he clicks — not when the page loaded — because he may have
+       resized the window in between. The card scene is invisible at this
+       point but it is laid out, so the cover can be measured, and it is
+       already 'shut', so what we measure is the centred cover he's about
+       to land on. */
+    var from = letter.getBoundingClientRect();
+    var to   = leaves[0].getBoundingClientRect();
+
+    /* The drawing is lifted, so take the lift back off to find where it
+       sits untransformed — that's what the final transform is measured from. */
+    var lift  = new DOMMatrixReadOnly(getComputedStyle(letter).transform);
+    var w     = letter.offsetWidth  || 1;
+    var h     = letter.offsetHeight || 1;
+    var fromX = from.left - lift.m41 + w / 2;
+    var fromY = from.top  - lift.m42 + h / 2;
+
+    /* Whichever of width and height fits. On his laptop the drawing and the
+       cover are the same shape, so both come out the same and it lands
+       exactly. In a narrow window the card drops to one wide page instead of
+       a spread, and taking the smaller keeps the whole drawing on screen and
+       centred rather than letting it overshoot. */
+    var scale = Math.min(to.width / w, to.height / h);
+    var root  = document.documentElement.style;
+    root.setProperty('--cover-scale',  scale.toFixed(4));
+    root.setProperty('--cover-x',      Math.round(to.left + to.width  / 2 - fromX) + 'px');
+    root.setProperty('--cover-y',      Math.round(to.top  + to.height / 2 - fromY) + 'px');
+    /* everything scales up together, so divide the corner down to land on 7px */
+    root.setProperty('--cover-radius', (7 / scale).toFixed(2) + 'px');
 
     body.classList.add('opened');
 

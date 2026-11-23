@@ -21,6 +21,13 @@
   /* ---- sizes ---- */
   --env-w: 430px;
   --env-h: 282px;
+
+  /* The shape of a card page: its width over its height. It comes from
+     #book (1080 x 680) and #leaves being half of it — 540 / 680. The
+     drawing in the envelope is cut to this same shape so that when it
+     grows onto the cover it only moves and scales, never re-crops.
+     Change #book's size and change this to match. */
+  --card-ar: .794;
 }
 
 * { box-sizing: border-box; }
@@ -144,11 +151,17 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
   box-shadow: 0 34px 70px rgba(0,0,0,.5);
 }
 
-/* the drawing, sitting INSIDE the envelope: above the back, below the front */
+/* The drawing, sitting INSIDE the envelope: above the back, below the front.
+   It is the shape of a card page, not the shape of the envelope — a tall
+   card standing in a wide envelope, the way a real one does. That is what
+   lets it settle onto the cover later without changing shape. Sized to stay
+   fully hidden behind the flap and the pocket while the envelope is sealed. */
 .letter {
   position: absolute;
-  left: 15px; right: 15px; bottom: 13px;
-  height: calc(var(--env-h) - 30px);
+  left: 0; right: 0; margin: 0 auto;      /* centred across the envelope */
+  bottom: 13px;
+  height: calc(var(--env-h) - 26px);
+  width:  calc((var(--env-h) - 26px) * var(--card-ar));
   z-index: 3;
   background: var(--paper);
   border-radius: 7px;
@@ -195,15 +208,21 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
 /* ---- the opening, step one: flap back, drawing rises and waits ---- */
 
 body.lifted .env-flap   { transform: rotateX(178deg); z-index: 0; }
-body.lifted .letter     { transform: translateY(calc(var(--env-h) * -.68)); }
+body.lifted .letter     { transform: translateY(calc(var(--env-h) * -.42)); }
 
-/* ---- step two: it breaks out and fills the screen ---- */
+/* ---- step two: it breaks out of the envelope and settles onto the cover ----
+   card.js measures where the cover actually is, at the moment he clicks, and
+   puts the answer in the three properties below. Because the drawing is
+   already the cover's shape, this is only a move and a scale — the picture
+   never re-crops, so the card can fade in underneath it without a seam. */
 
 body.opened .env-shell  { opacity: 0; }
 body.opened #prompt     { opacity: 0; }
 body.opened .letter {
-  transform: translateY(0) scale(var(--fill-scale, 3));
-  border-radius: 0;
+  transform: translate(var(--cover-x, 0px), var(--cover-y, 0px)) scale(var(--cover-scale, 2.6));
+  /* the cover's own corners. The radius is scaled up with everything else,
+     so card.js divides it down to land on the cover's real 7px */
+  border-radius: 0 var(--cover-radius, 3px) var(--cover-radius, 3px) 0;
   z-index: 9;
   transition: transform .95s cubic-bezier(.3,.9,.3,1), border-radius .6s ease;
 }
