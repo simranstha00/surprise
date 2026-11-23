@@ -318,6 +318,182 @@ body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55
 .face-art img, .face-art .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 0 7px 7px 0; }
 
 
+/* ==========================================================
+   SCRAPBOOK PAGES — pages made of tiles instead of paragraphs
+
+   A page becomes a scrapbook by adding "scrap" to its class, plus
+   a layout: "scrap-left" or "scrap-right". Inside it you paste
+   tiles. README.md has a paste-ready block for each kind.
+
+   The one rule worth knowing: a page is a fixed sheet of paper, so
+   the rows never grow past it. A tile with far more words than fit
+   scrolls inside itself rather than shoving its neighbours off the
+   page. If you're scrolling, that's the page telling you to start
+   a new one.
+   ========================================================== */
+
+.face.scrap {
+  display: grid;
+  gap: 18px;
+  padding: 34px 30px;
+  overflow: hidden;             /* tiles may hang over an edge, the page clips */
+  align-content: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* the left half: a banner across the top, photos filling the rest.
+   The banner row is "auto" because its height is fixed by the letters —
+   safe in a way a row of your words would not be. */
+.scrap-left  { grid-template-rows: minmax(0, auto) minmax(0, 1fr); }
+
+/* the right half: two notes, then the signoff beside a sticker */
+.scrap-right { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .75fr); }
+
+/* a tile spanning both columns */
+.scrap .wide { grid-column: 1 / -1; }
+
+.tile {
+  position: relative;
+  min-height: 0;                /* lets a tile shrink inside its row... */
+  overflow: auto;               /* ...and scroll instead of spilling */
+  transform: rotate(var(--rot, 0deg));
+}
+
+/* Hand-placed, with no effort from you: every tile gets a small tilt by
+   its position. Override any one of them with style="--rot:-3deg". */
+.scrap .tile:nth-child(1) { --rot: -1.2deg; }
+.scrap .tile:nth-child(2) { --rot:  1.1deg; }
+.scrap .tile:nth-child(3) { --rot: -0.8deg; }
+.scrap .tile:nth-child(4) { --rot:  1.4deg; }
+.scrap .tile:nth-child(5) { --rot: -1.5deg; }
+
+
+/* ---- a note card ---- */
+
+.tile.note {
+  background: var(--paper-2);
+  border-radius: 3px;
+  padding: 24px 22px 20px;
+  box-shadow: 0 6px 14px rgba(74,59,66,.13);
+  font-family: "Caveat", "Segoe Script", cursive;
+  color: var(--ink);
+}
+/* a strip of washi tape holding it down */
+.tile.note::before {
+  content: "";
+  position: absolute;
+  top: -7px; left: 50%;
+  width: 74px; height: 17px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: repeating-linear-gradient(135deg,
+              rgba(236,192,209,.85) 0 7px, rgba(217,160,184,.85) 7px 14px);
+  border-radius: 1px;
+}
+.tile.note h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.9rem;
+  margin: 0 0 .35em;
+  color: var(--accent);
+}
+.tile.note p {
+  margin: 0 0 .5em;
+  font-size: 1.28rem;
+  line-height: 1.5;
+}
+.tile.note p:last-child { margin-bottom: 0; }
+.tile.note .signoff { font-size: 1.5rem !important; margin-top: 0 !important; }
+
+
+/* ---- photos ---- */
+
+/* a plain wrapper. Add or delete a photo tile inside it and the
+   cluster re-arranges itself — there is no fixed number. */
+.photo-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tile.photo {
+  background: #fff;
+  padding: 7px 7px 20px;        /* the thick bottom edge of a printed photo */
+  border-radius: 2px;
+  box-shadow: 0 7px 16px rgba(74,59,66,.2);
+  overflow: hidden;
+}
+.tile.photo img, .tile.photo .ph {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  min-height: 0;
+  border-radius: 1px;
+}
+.tile.photo figcaption {
+  margin-top: 5px;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: .95rem;
+  color: var(--ink-soft);
+}
+
+
+/* ---- the banner ---- */
+
+.tile.banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 13px 5px;
+  overflow: visible;
+  padding-top: 6px;
+}
+.tile.banner span {
+  width: 36px;
+  padding: 8px 0 18px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.22rem;
+  color: var(--accent);
+  background: var(--env-light);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);   /* a pennant */
+  box-shadow: 0 3px 6px rgba(74,59,66,.12);
+}
+.tile.banner span:nth-child(even) { background: var(--env); }
+/* forces HAPPY and BIRTHDAY onto their own strings */
+.tile.banner .brk { flex-basis: 100%; height: 0; padding: 0; background: none; box-shadow: none; }
+
+
+/* ---- a sticker: a cutout, no frame ---- */
+
+.tile.sticker {
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* swap this for <img src="assets/your-sticker.png"> whenever you like */
+.tile.sticker img, .tile.sticker .ph {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 10px rgba(74,59,66,.28));
+}
+/* a heart, drawn rather than drawn-on, so the card is complete with no art */
+.sticker-heart {
+  width: 62px; height: 62px;
+  background: var(--accent);
+  opacity: .82;
+  filter: drop-shadow(0 7px 10px rgba(74,59,66,.28));
+  clip-path: path("M31 58C31 58 2 40 2 21C2 10 10 3 19 3C25 3 29 6 31 10C33 6 37 3 43 3C52 3 60 10 60 21C60 40 31 58 31 58Z");
+}
+
+
 /* ---- your words ---- */
 
 .face h2 {

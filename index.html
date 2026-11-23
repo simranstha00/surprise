@@ -97,28 +97,86 @@ function placeholder(img, text){
             <img src="assets/cover.png" alt=""
                  onerror="placeholder(this, 'your goofy drawing goes here')">
           </div>
-          <div class="face back"></div>
+
+          <!-- SPREAD 1, LEFT HALF.
+               Careful: this is the BACK of the cover, and it is the page he
+               sees on the LEFT once he opens the card. A spread's two halves
+               live in two different <article> blocks — the left half is
+               always on the article BEFORE the one holding the right half.
+               Its partner is the next article down, marked SPREAD 1, RIGHT. -->
+          <div class="face back scrap scrap-left">
+
+            <!-- the bunting. One span per letter; .brk starts a new string -->
+            <div class="tile banner wide">
+              <span>H</span><span>A</span><span>P</span><span>P</span><span>Y</span>
+              <i class="brk"></i>
+              <span>B</span><span>I</span><span>R</span><span>T</span><span>H</span><span>D</span><span>A</span><span>Y</span>
+            </div>
+
+            <!-- Your photos. Put them at assets/photos/01.jpg and so on.
+                 Delete a tile or paste another one in — the cluster
+                 re-arranges itself and nothing else needs changing. -->
+            <div class="photo-cluster wide">
+              <figure class="tile photo">
+                <img src="assets/photos/01.jpg" alt=""
+                     onerror="placeholder(this, 'a photo of you two')">
+              </figure>
+              <figure class="tile photo">
+                <img src="assets/photos/02.jpg" alt=""
+                     onerror="placeholder(this, 'a photo of you two')">
+              </figure>
+              <figure class="tile photo">
+                <img src="assets/photos/03.jpg" alt=""
+                     onerror="placeholder(this, 'a photo of you two')">
+              </figure>
+              <figure class="tile photo">
+                <img src="assets/photos/04.jpg" alt=""
+                     onerror="placeholder(this, 'a photo of you two')">
+              </figure>
+            </div>
+
+          </div>
         </article>
 
 
         <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             PAGE 2  —  YOUR WORDS GO BELOW
-             Replace the heading and the paragraphs. Keep the tags.
+             SPREAD 1, RIGHT HALF  —  YOUR WORDS GO BELOW
+             This sits beside the banner-and-photos page above.
+             Replace the words inside each note. Keep the tags.
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
         <article class="leaf">
-          <div class="face front">
-            <h2>Happy birthday</h2>
+          <div class="face front scrap scrap-right">
 
-            <p>This is where your letter starts. Write as much or as
-            little as you like — just keep each paragraph inside its
-            own pair of p tags like this one.</p>
+            <div class="tile note wide">
+              <h2>Happy birthday</h2>
 
-            <p>You can add as many paragraphs as you want. If a page
-            gets too full, start a new page instead (see the comment
-            at the bottom of this file).</p>
+              <p>This is where your letter starts. Write as much or as
+              little as you like — just keep each paragraph inside its
+              own pair of p tags like this one.</p>
+            </div>
 
-            <p class="signoff">— love, me</p>
+            <div class="tile note wide">
+              <p>You can add as many paragraphs as you want. If a note
+              gets too full it starts scrolling, which is the page telling
+              you to start a new one (see the comment at the bottom of
+              this file).</p>
+            </div>
+
+            <div class="tile note">
+              <p class="signoff">— love, me</p>
+            </div>
+
+            <!-- A sticker is a cutout with no frame. This one is drawn in
+                 CSS so the card looks finished with no art at all. Swap it
+                 for <img src="assets/your-sticker.png" alt=""> whenever
+                 you have one. -->
+            <div class="tile sticker">
+              <div class="sticker-heart"></div>
+            </div>
+
           </div>
+
+          <!-- SPREAD 2, LEFT HALF — the page beside your second drawing. -->
           <div class="face back"></div>
         </article>
 
