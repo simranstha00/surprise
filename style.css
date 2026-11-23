@@ -56,16 +56,31 @@ html, body {
 .scene.is-active { opacity: 1; pointer-events: auto; }
 
 
-/* ---------------- Scene 1: splash ---------------- */
+/* ---------------- Scene 1: loading ---------------- */
 
-.splash-art {
-  max-width: min(760px, 80vw);
-  max-height: 70vh;
-  animation: rise 1.6s cubic-bezier(.2,.8,.3,1) both;
+.load-text {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: .3em;
+  text-transform: lowercase;
+  color: #e6d3dd;
+  opacity: .6;
 }
-@keyframes rise {
-  from { opacity: 0; transform: translateY(26px) scale(.97); }
-  to   { opacity: 1; transform: none; }
+
+.load-dots { display: flex; gap: 10px; }
+.load-dots span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--env-light);
+  opacity: .25;
+  animation: blink 1.4s ease-in-out infinite;
+}
+.load-dots span:nth-child(2) { animation-delay: .2s; }
+.load-dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes blink {
+  0%, 100% { opacity: .22; transform: translateY(0); }
+  40%      { opacity: .95; transform: translateY(-4px); }
 }
 
 
@@ -329,7 +344,6 @@ body.opened .letter {
   border-radius: inherit;
   min-height: 120px;
 }
-.splash-art.ph { width: min(620px, 78vw); height: 300px; font-size: 1.15rem; }
 
 
 /* ==========================================================
@@ -348,5 +362,5 @@ body.opened .letter {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .leaf, .letter, .env-flap, .scene, .splash-art { transition-duration: .01ms !important; animation: none !important; }
+  .leaf, .letter, .env-flap, .scene, .load-dots span { transition-duration: .01ms !important; animation: none !important; }
 }

@@ -32,13 +32,14 @@ function placeholder(img, text){
 <main id="app">
 
   <!-- ============================================================
-       SCENE 1 — the splash
-       Put your "happy birthday" drawing at assets/happy-birthday.png
-       and it appears here. Until then you'll see a placeholder.
+       SCENE 1 — the loading screen
+       It waits until your drawings have actually finished downloading,
+       so the envelope never opens onto a half-loaded picture.
+       Change the words below to whatever you like.
        ============================================================ -->
-  <section id="splash" class="scene is-active">
-    <img class="splash-art" src="assets/happy-birthday.png" alt="Happy birthday"
-         onerror="placeholder(this, 'your happy birthday drawing goes here')">
+  <section id="loading" class="scene is-active">
+    <p class="load-text">one moment</p>
+    <div class="load-dots"><span></span><span></span><span></span></div>
   </section>
 
 

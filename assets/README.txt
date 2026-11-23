@@ -1,5 +1,6 @@
-Put your drawings here:
-  happy-birthday.png  — the splash screen
-  drawing.png          — inside the envelope, and page 1
+Put your drawing here:
+  drawing.png  — rises out of the envelope, and becomes page 1
 
-Photos go in the photos/ folder.
+Around 1200 x 760, PNG, transparent background if you can.
+
+Photos for the inside pages go in the photos/ folder.

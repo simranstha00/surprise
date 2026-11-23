@@ -4,17 +4,17 @@
    You shouldn't need to edit this file. All your content and
    your words live in index.html, and the colours in style.css.
 
-   The one thing you might want to change is SPLASH_MS below —
-   how long your "happy birthday" drawing stays on screen before
-   the envelope appears.
+   The one thing you might want to change is MIN_LOAD_MS below —
+   the shortest time the loading screen stays up.
    ========================================================== */
 
-var SPLASH_MS = 2400;          /* how long the splash holds */
-var TURN_MS   = 980;           /* must match the leaf transition in style.css */
-var OPEN_MS   = 1000;          /* must match the .opened letter transition */
+var MIN_LOAD_MS = 900;         /* never flash by faster than this */
+var MAX_LOAD_MS = 6000;        /* give up waiting after this and go anyway */
+var TURN_MS     = 980;         /* must match the leaf transition in style.css */
+var OPEN_MS     = 1000;        /* must match the .opened letter transition */
 
 var body    = document.body;
-var splash  = document.getElementById('splash');
+var loading = document.getElementById('loading');
 var scene   = document.getElementById('scene');
 var bookSc  = document.getElementById('book-scene');
 var envelope= document.getElementById('envelope');
@@ -35,17 +35,50 @@ var timers = [];
 /* ---------- scenes ---------------------------------------- */
 
 function show(el){
-  [splash, scene, bookSc].forEach(function(s){ s.classList.toggle('is-active', s === el); });
+  [loading, scene, bookSc].forEach(function(s){ s.classList.toggle('is-active', s === el); });
 }
 
 function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
 function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
 
-/* ---------- the opening ----------------------------------- */
+/* ---------- the loading screen ----------------------------- */
 
-/* Scene 1 → 2, on its own. His first click should be the envelope. */
-later(function(){ show(scene); }, SPLASH_MS);
+/* Hold on the loading screen until every drawing and photo has really
+   finished downloading, so the envelope never opens onto a half-loaded
+   picture on his machine. Then step to the envelope on its own — his
+   first click should be the envelope itself. */
+
+function whenImagesReady(done){
+  var pending = Array.prototype.slice.call(document.images)
+                 .filter(function(img){ return !img.complete; });
+
+  var left = pending.length;
+  var finished = false;
+
+  function finish(){
+    if (finished) return;
+    finished = true;
+    done();
+  }
+  function tick(){ if (--left <= 0) finish(); }
+
+  if (!left) return finish();
+
+  pending.forEach(function(img){
+    img.addEventListener('load', tick);
+    img.addEventListener('error', tick);     /* a missing file shouldn't hang it */
+  });
+
+  /* slow connection or a file that never answers — go anyway */
+  later(finish, MAX_LOAD_MS);
+}
+
+var startedAt = Date.now();
+whenImagesReady(function(){
+  var held = Date.now() - startedAt;
+  later(function(){ show(scene); }, Math.max(0, MIN_LOAD_MS - held));
+});
 
 function openEnvelope(){
   if (busy) return;
@@ -148,8 +181,9 @@ again.addEventListener('click', function(){
   update();
   body.classList.remove('lifted', 'opened');
   prompt.textContent = 'click to open';
-  show(splash);
-  later(function(){ show(scene); }, SPLASH_MS);
+  /* straight back to the sealed envelope — everything's loaded by now,
+     so there's nothing to wait for and no loading screen to sit through */
+  show(scene);
 });
 
 

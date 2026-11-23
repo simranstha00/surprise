@@ -1,6 +1,6 @@
 # The birthday card
 
-A card that opens in a browser. Splash with your drawing → an envelope he
+A card that opens in a browser. A short loading screen → an envelope he
 clicks → your drawing rises out of it → it fills the screen and becomes a
 card he turns the pages of.
 
@@ -29,25 +29,30 @@ refresh.
 search for **Live Server**, install it. Then right-click `index.html` →
 *Open with Live Server*. Now the page refreshes itself every time you save.
 
-> While testing, the splash screen takes a couple of seconds before the
-> envelope appears. To skip it while you work, open `card.js` and change
-> `SPLASH_MS = 2400` to `SPLASH_MS = 0`. Put it back when you're done.
+> The loading screen waits for your drawings to finish downloading, then
+> moves to the envelope by itself. On your own machine that's almost
+> instant, so it holds for a moment on purpose rather than flashing past.
+> To change that, open `card.js` and edit `MIN_LOAD_MS = 900` (it's in
+> milliseconds — 900 is just under a second). Its wording lives in
+> `index.html` under **SCENE 1**.
 
 ---
 
 ## Your drawings
 
-Put them in the `assets` folder with exactly these names:
+Put it in the `assets` folder with exactly this name:
 
 | Where it shows | File to create | Good size |
 |----------------|----------------|-----------|
-| The splash screen | `assets/happy-birthday.png` | around 1200 × 700 |
 | Inside the envelope, and page 1 | `assets/drawing.png` | around 1200 × 760 |
+
+That one file does double duty: it's what rises out of the envelope, and
+it's the first page of the card.
 
 PNG, and transparent background if you can — it'll sit on the dark
 background and look like it belongs there.
 
-Until those files exist you'll see a pretty striped placeholder saying
+Until that file exists you'll see a pretty striped placeholder saying
 "your drawing goes here". That's deliberate: the card works from day one,
 and the placeholder vanishes the moment you drop the real file in. **You
 don't have to change any code** — just match the filename.
