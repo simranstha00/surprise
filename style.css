@@ -1,0 +1,352 @@
+/* ==========================================================
+   Birthday card — all the look and all the motion.
+
+   The colours below are the only thing worth changing here.
+   Everything under "MOTION" and below is machinery.
+   ========================================================== */
+
+:root {
+  /* ---- the palette (change these) ---- */
+  --bg:          #1b1724;   /* the dark room the card sits in */
+  --bg-2:        #2a2135;
+  --paper:       #fdf7ef;   /* the front of each page */
+  --paper-2:     #f2e8db;   /* the back of each page */
+  --ink:         #4a3b42;   /* the colour of your words */
+  --ink-soft:    #8a7680;
+  --accent:      #a8335a;   /* headings */
+  --env:         #d9a0b8;   /* envelope front */
+  --env-dark:    #c2889f;   /* envelope back */
+  --env-light:   #ecc0d1;   /* envelope flap */
+
+  /* ---- sizes ---- */
+  --env-w: 430px;
+  --env-h: 282px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 35%, var(--bg-2), var(--bg) 70%);
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+
+#app { height: 100%; }
+
+
+/* ==========================================================
+   SCENES — only one is on screen at a time
+   ========================================================== */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .7s ease;
+}
+.scene.is-active { opacity: 1; pointer-events: auto; }
+
+
+/* ---------------- Scene 1: splash ---------------- */
+
+.splash-art {
+  max-width: min(760px, 80vw);
+  max-height: 70vh;
+  animation: rise 1.6s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(26px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ---------------- Scene 2: the envelope ---------------- */
+
+#envelope {
+  position: relative;
+  width: var(--env-w);
+  height: var(--env-h);
+  perspective: 1500px;
+  cursor: pointer;
+  transition: transform .45s cubic-bezier(.2,.8,.3,1);
+}
+#envelope:focus-visible { outline: 2px solid var(--env-light); outline-offset: 18px; border-radius: 12px; }
+
+/* it lifts a little under the cursor, so it reads as clickable */
+body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
+
+.env-shell { position: absolute; transition: opacity .5s ease; }
+
+.env-back {
+  inset: 0;
+  background: var(--env-dark);
+  border-radius: 11px;
+  z-index: 1;
+  box-shadow: 0 34px 70px rgba(0,0,0,.5);
+}
+
+/* the drawing, sitting INSIDE the envelope: above the back, below the front */
+.letter {
+  position: absolute;
+  left: 15px; right: 15px; bottom: 13px;
+  height: calc(var(--env-h) - 30px);
+  z-index: 3;
+  background: var(--paper);
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 14px 26px rgba(0,0,0,.4);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .9s cubic-bezier(.2,.85,.3,1) .5s,
+              border-radius .5s ease;
+}
+.letter-art, .letter .ph { width: 100%; height: 100%; object-fit: cover; }
+
+.env-front {
+  inset: 0;
+  background: var(--env);
+  border-radius: 11px;
+  z-index: 4;
+  clip-path: polygon(0 0, 50% 47%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 -3px 14px rgba(0,0,0,.14);
+}
+
+.env-flap {
+  top: 0; left: 0;
+  width: 100%;
+  height: calc(var(--env-h) * .5);
+  background: var(--env-light);
+  border-radius: 11px 11px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform .65s ease, opacity .5s ease;
+  z-index: 5;
+}
+
+#prompt {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: .22em;
+  text-transform: lowercase;
+  color: #e6d3dd;
+  opacity: .75;
+  transition: opacity .35s ease;
+}
+
+
+/* ---- the opening, step one: flap back, drawing rises and waits ---- */
+
+body.lifted .env-flap   { transform: rotateX(178deg); z-index: 0; }
+body.lifted .letter     { transform: translateY(calc(var(--env-h) * -.68)); }
+
+/* ---- step two: it breaks out and fills the screen ---- */
+
+body.opened .env-shell  { opacity: 0; }
+body.opened #prompt     { opacity: 0; }
+body.opened .letter {
+  transform: translateY(0) scale(var(--fill-scale, 3));
+  border-radius: 0;
+  z-index: 9;
+  transition: transform .95s cubic-bezier(.3,.9,.3,1), border-radius .6s ease;
+}
+
+
+/* ==========================================================
+   Scene 3: the card
+   ========================================================== */
+
+#book {
+  position: relative;
+  width:  min(1080px, 92vw);
+  height: min(680px, 76vh);
+  perspective: 2400px;
+}
+
+/* the left-hand page, visible once pages start turning */
+.page-under {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-2);
+  border-radius: 7px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.55);
+}
+/* the crease down the middle */
+.page-under::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 60px;
+  transform: translateX(-30px);
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.12) 48%, rgba(0,0,0,.05) 52%, rgba(0,0,0,0));
+  pointer-events: none;
+  z-index: 8;
+}
+
+#leaves {
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform .95s cubic-bezier(.35,.08,.25,1);
+}
+.leaf.turned { transform: rotateY(-180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--paper);
+  border-radius: 0 7px 7px 0;
+  padding: 54px 52px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.face.back {
+  transform: rotateY(180deg);
+  background: var(--paper-2);
+  border-radius: 7px 0 0 7px;
+}
+
+/* a page that is nothing but a picture */
+.face-art { padding: 0; }
+.face-art img, .face-art .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 0 7px 7px 0; }
+
+
+/* ---- your words ---- */
+
+.face h2 {
+  margin: 0 0 .7em;
+  font-size: 2.7rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .01em;
+}
+.face p {
+  margin: 0 0 1.1em;
+  font-size: 1.22rem;
+  line-height: 1.85;
+}
+.face p:last-child { margin-bottom: 0; }
+
+.signoff {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.7rem !important;
+  color: var(--accent);
+  margin-top: .4em !important;
+}
+
+.face figure { margin: 0 0 1.3em; }
+.face figure img {
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+}
+.face figcaption {
+  margin-top: .6em;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+
+/* ---- the arrows ---- */
+
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: #e6d3dd;
+}
+#controls button {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.07);
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .25s ease, opacity .25s ease;
+}
+#controls button:hover:not(:disabled) { background: rgba(255,255,255,.17); }
+#controls button:disabled { opacity: .22; cursor: default; }
+#counter { font-size: .95rem; letter-spacing: .14em; opacity: .6; min-width: 62px; text-align: center; }
+
+#again {
+  position: fixed;
+  bottom: 24px;
+  background: none;
+  border: none;
+  color: #e6d3dd;
+  opacity: .32;
+  font-family: inherit;
+  font-size: .95rem;
+  letter-spacing: .18em;
+  cursor: pointer;
+  transition: opacity .3s ease;
+}
+#again:hover { opacity: .8; }
+
+
+/* ==========================================================
+   The placeholder you see until your drawings exist
+   ========================================================== */
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background:
+    repeating-linear-gradient(45deg, rgba(168,51,90,.05) 0 12px, rgba(168,51,90,.09) 12px 24px),
+    linear-gradient(135deg, #f6d7e2, #faecd6 55%, #d4ebe1);
+  color: #9b6076;
+  font-size: 1rem;
+  letter-spacing: .1em;
+  text-transform: lowercase;
+  border-radius: inherit;
+  min-height: 120px;
+}
+.splash-art.ph { width: min(620px, 78vw); height: 300px; font-size: 1.15rem; }
+
+
+/* ==========================================================
+   Small windows — not the intended experience, but it must work
+   ========================================================== */
+
+@media (max-width: 860px), (max-height: 620px) {
+  :root { --env-w: 310px; --env-h: 204px; }
+  #book { width: 94vw; height: 72vh; perspective: 1600px; }
+  #leaves { width: 100%; }          /* one page at a time, no spread */
+  .face { padding: 32px 26px; border-radius: 7px; }
+  .face.back { border-radius: 7px; }
+  .face h2 { font-size: 2rem; }
+  .face p  { font-size: 1.05rem; }
+  .page-under::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf, .letter, .env-flap, .scene, .splash-art { transition-duration: .01ms !important; animation: none !important; }
+}

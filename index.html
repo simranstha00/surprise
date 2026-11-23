@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ============================================================
+     The title shows in his browser tab. Careful: he'll see this
+     before he sees anything else, so don't spoil the surprise.
+     ============================================================ -->
+<title>For you</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<script>
+/* Shows a friendly placeholder wherever a drawing or photo isn't there yet,
+   so the card is never broken while you're still making the art.
+   Drop the real file in with the right name and the placeholder disappears. */
+function placeholder(img, text){
+  var d = document.createElement('div');
+  d.className = 'ph ' + img.className;
+  d.textContent = text;
+  img.replaceWith(d);
+}
+</script>
+</head>
+<body>
+
+<main id="app">
+
+  <!-- ============================================================
+       SCENE 1 — the splash
+       Put your "happy birthday" drawing at assets/happy-birthday.png
+       and it appears here. Until then you'll see a placeholder.
+       ============================================================ -->
+  <section id="splash" class="scene is-active">
+    <img class="splash-art" src="assets/happy-birthday.png" alt="Happy birthday"
+         onerror="placeholder(this, 'your happy birthday drawing goes here')">
+  </section>
+
+
+  <!-- ============================================================
+       SCENE 2 — the envelope
+       ============================================================ -->
+  <section id="scene" class="scene">
+
+    <div id="envelope" role="button" tabindex="0" aria-label="Open the card">
+      <div class="env-shell env-back"></div>
+
+      <!-- The drawing that rises out of the envelope.
+           Put it at assets/drawing.png -->
+      <div class="letter">
+        <img class="letter-art" src="assets/drawing.png" alt=""
+             onerror="placeholder(this, 'your drawing goes here')">
+      </div>
+
+      <div class="env-shell env-front"></div>
+      <div class="env-shell env-flap"></div>
+    </div>
+
+    <p id="prompt">click to open</p>
+  </section>
+
+
+  <!-- ============================================================
+       SCENE 3 — the card itself
+       ============================================================ -->
+  <section id="book-scene" class="scene">
+    <div id="book">
+      <div class="page-under"></div>
+
+      <div id="leaves">
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             PAGE 1 — the drawing he just watched come out.
+             Leave this one as it is.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <article class="leaf">
+          <div class="face front face-art">
+            <img src="assets/drawing.png" alt=""
+                 onerror="placeholder(this, 'your drawing goes here')">
+          </div>
+          <div class="face back"></div>
+        </article>
+
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             PAGE 2  —  YOUR WORDS GO BELOW
+             Replace the heading and the paragraphs. Keep the tags.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <article class="leaf">
+          <div class="face front">
+            <h2>Happy birthday</h2>
+
+            <p>This is where your letter starts. Write as much or as
+            little as you like — just keep each paragraph inside its
+            own pair of p tags like this one.</p>
+
+            <p>You can add as many paragraphs as you want. If a page
+            gets too full, start a new page instead (see the comment
+            at the bottom of this file).</p>
+
+            <p class="signoff">— love, me</p>
+          </div>
+          <div class="face back"></div>
+        </article>
+
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             PAGE 3  —  a page with a photo on it
+             Put the photo in assets/photos/ and change the filename
+             below to match. Change or delete the caption.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <article class="leaf">
+          <div class="face front">
+            <h2>Us</h2>
+
+            <figure>
+              <img src="assets/photos/one.jpg" alt=""
+                   onerror="placeholder(this, 'drop a photo in assets/photos/')">
+              <figcaption>A caption for the photo. Or delete this line.</figcaption>
+            </figure>
+
+            <p>And something to say about it.</p>
+          </div>
+          <div class="face back"></div>
+        </article>
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             TO ADD ANOTHER PAGE: copy one of the <article class="leaf">
+             blocks above — from <article> all the way to </article> —
+             paste it here, and change the words inside it.
+             The page turning sorts itself out. You don't touch card.js.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+      </div><!-- /#leaves -->
+    </div><!-- /#book -->
+
+    <nav id="controls">
+      <button id="prev" aria-label="Previous page">&#8249;</button>
+      <span id="counter"></span>
+      <button id="next" aria-label="Next page">&#8250;</button>
+    </nav>
+
+    <button id="again">open it again</button>
+  </section>
+
+</main>
+
+<script src="card.js"></script>
+</body>
+</html>
