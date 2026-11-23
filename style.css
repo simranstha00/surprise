@@ -349,6 +349,14 @@ body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55
 /* the right half: two notes, then the signoff beside a sticker */
 .scrap-right { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .75fr); }
 
+/* a near-empty page: one tile, floated in the middle of all that paper */
+.face.scrap-quiet {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-content: center;
+  padding: 34px 44px;
+}
+
 /* a tile spanning both columns */
 .scrap .wide { grid-column: 1 / -1; }
 

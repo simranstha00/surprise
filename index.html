@@ -176,13 +176,18 @@ function placeholder(img, text){
 
           </div>
 
-          <!-- SPREAD 2, LEFT HALF — the page beside your second drawing. -->
-          <div class="face back"></div>
+          <!-- SPREAD 2, LEFT HALF — the quiet page beside your second
+               drawing. One note, so it doesn't compete with the picture. -->
+          <div class="face back scrap scrap-quiet">
+            <div class="tile note">
+              <p>and one more thing, because I ran out of room —</p>
+            </div>
+          </div>
         </article>
 
 
         <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             THE LAST PAGE — your second drawing, filling the page.
+             SPREAD 2, RIGHT HALF — your second drawing, filling the page.
              Put it at assets/last-page.png
              Want a page with a photo and a caption instead? README.md
              has that block to copy.
@@ -192,6 +197,25 @@ function placeholder(img, text){
             <img src="assets/last-page.png" alt=""
                  onerror="placeholder(this, 'your second drawing goes here')">
           </div>
+
+          <!-- SPREAD 3, LEFT HALF — deliberately bare. The pop-up stands
+               across the crease here, and anything on this page would be
+               standing behind it. -->
+          <div class="face back"></div>
+        </article>
+
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             SPREAD 3, RIGHT HALF — the pop-up page.
+
+             data-popup is what tells the card the pop-up belongs to THIS
+             spread. Move the attribute to another article and the pop-up
+             moves with it; you never touch card.js.
+
+             Like the left half, this page is bare on purpose.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <article class="leaf" data-popup>
+          <div class="face front"></div>
           <div class="face back"></div>
         </article>
 
