@@ -121,6 +121,12 @@ envelope.addEventListener('keydown', function(e){
 
 /* ---------- turning the pages ----------------------------- */
 
+/* While nothing has been turned, the card is still closed on its cover:
+   body gets 'shut', and style.css hides the blank left-hand page and
+   centres the cover so it reads as a card rather than an open book.
+   update() runs at load, at the start of every turn and from 'open it
+   again', which is exactly when that can change. */
+
 function stack(){
   var n = leaves.length;
   leaves.forEach(function(leaf, i){
@@ -150,6 +156,7 @@ function update(){
   prevBtn.disabled = page === 0;
   nextBtn.disabled = page >= leaves.length - 1;
   counter.textContent = (page + 1) + ' / ' + leaves.length;
+  body.classList.toggle('shut', page === 0);
 }
 
 nextBtn.addEventListener('click', function(){ turn(1); });

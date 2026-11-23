@@ -218,6 +218,9 @@ body.opened .letter {
   width:  min(1080px, 92vw);
   height: min(680px, 76vh);
   perspective: 2400px;
+  /* the same pace as a page turn, so the card opens out as the cover
+     swings rather than before it */
+  transition: transform .95s cubic-bezier(.35,.08,.25,1);
 }
 
 /* the left-hand page, visible once pages start turning */
@@ -227,7 +230,23 @@ body.opened .letter {
   background: var(--paper-2);
   border-radius: 7px;
   box-shadow: 0 30px 70px rgba(0,0,0,.55);
+  transition: opacity .95s cubic-bezier(.35,.08,.25,1);
 }
+
+/* ---- a card nobody has opened yet ----
+   Just the cover, centred, with nothing beside it. The blank left-hand
+   page would otherwise make a closed card read as an open book. */
+
+body.shut .page-under { opacity: 0; }
+
+/* the leaves sit in the right-hand half, so shifting the book a quarter
+   of its width to the left puts the cover in the middle of the screen */
+body.shut #book { transform: translateX(-25%); }
+
+/* .page-under was carrying the book's shadow and is now invisible, so the
+   shut cover casts its own: one shadow closed, the spread's shadow open */
+.leaf:first-child .face.front { transition: box-shadow .95s cubic-bezier(.35,.08,.25,1); }
+body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55); }
 /* the crease down the middle */
 .page-under::after {
   content: "";
@@ -389,6 +408,7 @@ body.opened .letter {
   :root { --env-w: 310px; --env-h: 204px; }
   #book { width: 94vw; height: 72vh; perspective: 1600px; }
   #leaves { width: 100%; }          /* one page at a time, no spread */
+  body.shut #book { transform: none; }   /* already a single page, nothing to centre */
   .face { padding: 32px 26px; border-radius: 7px; }
   .face.back { border-radius: 7px; }
   .face h2 { font-size: 2rem; }
@@ -397,5 +417,6 @@ body.opened .letter {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .leaf, .letter, .env-flap, .scene, .load-dots span { transition-duration: .01ms !important; animation: none !important; }
+  .leaf, .letter, .env-flap, .scene, .load-dots span,
+  #book, .page-under, .leaf:first-child .face.front { transition-duration: .01ms !important; animation: none !important; }
 }
