@@ -252,20 +252,34 @@ body.opened .letter {
   transition: opacity .95s cubic-bezier(.35,.08,.25,1);
 }
 
-/* ---- a card nobody has opened yet ----
-   Just the cover, centred, with nothing beside it. The blank left-hand
-   page would otherwise make a closed card read as an open book. */
+/* ---- a card nobody has opened yet, and a card he has finished ----
+   Just the one panel, centred, with nothing beside it. The blank
+   left-hand page would otherwise make a closed card read as an open
+   book. The same three rules do both ends: 'shut' on the front cover
+   before he opens it, 'closed' on the back cover once he's through. */
 
-body.shut .page-under { opacity: 0; }
+body.shut .page-under,
+body.closed .page-under { opacity: 0; }
+
+/* Closing from the back has a problem the front never had: by now he has
+   turned four pages and they are stacked on the left, so hiding the
+   backing sheet alone leaves a slab of paper beside the back cover. Once
+   the card is closed those pages are underneath it, so they go. The delay
+   lets the last page finish its sweep before the stack disappears. */
+.leaf.turned { transition: transform .95s cubic-bezier(.35,.08,.25,1), opacity .35s ease; }
+body.closed .leaf.turned { opacity: 0; transition-delay: 0s, .6s; }
 
 /* the leaves sit in the right-hand half, so shifting the book a quarter
    of its width to the left puts the cover in the middle of the screen */
-body.shut #book { transform: translateX(-25%); }
+body.shut #book,
+body.closed #book { transform: translateX(-25%); }
 
 /* .page-under was carrying the book's shadow and is now invisible, so the
    shut cover casts its own: one shadow closed, the spread's shadow open */
-.leaf:first-child .face.front { transition: box-shadow .95s cubic-bezier(.35,.08,.25,1); }
-body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+.leaf:first-child .face.front,
+.leaf[data-back] .face.front { transition: box-shadow .95s cubic-bezier(.35,.08,.25,1); }
+body.shut .leaf:first-child .face.front,
+body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55); }
 /* the crease down the middle */
 .page-under::after {
   content: "";
@@ -683,7 +697,8 @@ body.popped .popup-shadow {
   :root { --env-w: 310px; --env-h: 204px; }
   #book { width: 94vw; height: 72vh; perspective: 1600px; }
   #leaves { width: 100%; }          /* one page at a time, no spread */
-  body.shut #book { transform: none; }   /* already a single page, nothing to centre */
+  /* already a single page, nothing to centre */
+  body.shut #book, body.closed #book { transform: none; }
   .face { padding: 32px 26px; border-radius: 7px; }
   .face.back { border-radius: 7px; }
   .face h2 { font-size: 2rem; }

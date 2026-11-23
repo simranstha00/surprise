@@ -125,10 +125,12 @@ function placeholder(img, text){
                 <img src="assets/photos/02.jpg" alt=""
                      onerror="placeholder(this, 'a photo of you two')">
               </figure>
-              <figure class="tile photo">
-                <img src="assets/photos/03.jpg" alt=""
-                     onerror="placeholder(this, 'a photo of you two')">
-              </figure>
+              <!-- a text card sitting in among the photos. Swap it back
+                   for a <figure class="tile photo"> if you'd rather have
+                   four pictures. -->
+              <div class="tile note">
+                <p>your favourite thing about him goes here</p>
+              </div>
               <figure class="tile photo">
                 <img src="assets/photos/04.jpg" alt=""
                      onerror="placeholder(this, 'a photo of you two')">
@@ -148,7 +150,7 @@ function placeholder(img, text){
           <div class="face front scrap scrap-right">
 
             <div class="tile note wide">
-              <h2>Happy birthday</h2>
+              <h2>Happy Birthday Sayang</h2>
 
               <p>This is where your letter starts. Write as much or as
               little as you like — just keep each paragraph inside its
@@ -163,7 +165,7 @@ function placeholder(img, text){
             </div>
 
             <div class="tile note">
-              <p class="signoff">— love, me</p>
+              <p class="signoff">— love, yoona</p>
             </div>
 
             <!-- A sticker is a cutout with no frame. This one is drawn in
@@ -219,10 +221,33 @@ function placeholder(img, text){
           <div class="face back"></div>
         </article>
 
+
+        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             THE BACK COVER — the card shuts onto this.
+
+             data-back is what makes the card close here rather than just
+             show one more page: the blank page beside it disappears and
+             it sits alone in the middle, the same way the front cover
+             does before he opens it.
+
+             Put your art at assets/back-cover.png — portrait, like the
+             front cover.
+
+             If you add more pages, add them ABOVE this one. This is the
+             back of the card; nothing comes after it.
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <article class="leaf" data-back>
+          <div class="face front face-art">
+            <img src="assets/back-cover.png" alt=""
+                 onerror="placeholder(this, 'your closing drawing goes here')">
+          </div>
+          <div class="face back"></div>
+        </article>
+
         <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
              TO ADD ANOTHER PAGE: copy one of the <article class="leaf">
              blocks above — from <article> all the way to </article> —
-             paste it here, and change the words inside it.
+             and paste it ABOVE the back cover, not here.
              The page turning sorts itself out. You don't touch card.js.
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 

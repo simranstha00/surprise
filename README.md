@@ -50,6 +50,7 @@ these names:
 | Out of the envelope, and the card's cover | `assets/cover.png` | around 1080 × 1360, portrait |
 | A page further in | `assets/last-page.png` | around 1080 × 1360, portrait |
 | The pop-up that stands up at the end | `assets/popup.png` | around 900 × 900, square |
+| The back cover the card shuts onto | `assets/back-cover.png` | around 1080 × 1360, portrait |
 | Photos, in the cluster on the first spread | `assets/photos/01.jpg` … `04.jpg` | square-ish, any size |
 
 **`popup.png` has to be a cutout** — a PNG with a genuinely transparent
@@ -249,6 +250,20 @@ would be standing behind the cutout.
 > If someone has "reduce motion" switched on in their system settings, the
 > cutout is simply already standing when he gets there — no fold, no
 > spring. Same for every other animation in the card.
+
+---
+
+## The back cover
+
+The card shuts at the end the way it started shut at the beginning: the
+blank page beside it disappears and the back cover sits alone in the
+middle, with the pages he's already turned stacked underneath it.
+
+That's the article marked `data-back` — the last one in the file. Its art
+is `assets/back-cover.png`.
+
+**If you add more pages, add them above the back cover, not after it.**
+Nothing comes after the back of a card.
 
 ---
 

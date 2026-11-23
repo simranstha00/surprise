@@ -39,6 +39,11 @@ var popupLeaf  = document.querySelector('.leaf[data-popup]');
 var popupPage  = popupLeaf ? leaves.indexOf(popupLeaf) : -1;
 var popupTimer = null;
 
+/* The back cover, found the same way. The card shuts onto it the way it
+   started shut on the front one. */
+var backLeaf = document.querySelector('.leaf[data-back]');
+var backPage = backLeaf ? leaves.indexOf(backLeaf) : -1;
+
 
 /* ---------- scenes ---------------------------------------- */
 
@@ -209,6 +214,7 @@ function update(){
   nextBtn.disabled = page >= leaves.length - 1;
   counter.textContent = (page + 1) + ' / ' + leaves.length;
   body.classList.toggle('shut', page === 0);
+  body.classList.toggle('closed', page === backPage);
   setPopup();
 }
 
