@@ -58,6 +58,41 @@ html, body {
 
 /* ---------------- Scene 1: loading ---------------- */
 
+/* Your art, filling the screen behind the words. It's first in the
+   document and marked high priority so it arrives before anything else —
+   the loading screen waits for every image, so it can't turn up late. */
+.load-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.load-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;      /* fill the window, crop rather than squash */
+  display: block;
+}
+/* A soft darkening over the art so the words stay readable on top of it,
+   whatever you draw. It lives on the same block as the image, so when the
+   image is missing and the block removes itself, this goes with it and the
+   plain background is exactly as it was. */
+.load-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* a soft pool right behind the words, so they hold up even if your art
+       is bright in the middle */
+    radial-gradient(ellipse 34% 24% at 50% 50%, rgba(27,23,36,.66), rgba(27,23,36,0) 72%),
+    /* and a gentle vignette over the rest of it */
+    radial-gradient(ellipse at 50% 50%, rgba(27,23,36,.34), rgba(27,23,36,.74) 80%),
+    linear-gradient(rgba(27,23,36,.24), rgba(27,23,36,.44));
+}
+
+/* above the art */
+.load-text, .load-dots { position: relative; z-index: 1; }
+
 .load-text {
   margin: 0;
   font-size: 1.15rem;
