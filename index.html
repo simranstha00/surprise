@@ -227,6 +227,25 @@ function placeholder(img, text){
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
       </div><!-- /#leaves -->
+
+      <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           THE POP-UP
+
+           It sits out here rather than inside a page, because it stands
+           across the crease and a page is only half the card.
+
+           It folds flat until he turns to the page marked data-popup,
+           then springs upright. Your drawing goes at assets/popup.png —
+           it needs to be a cutout (a PNG with a transparent background),
+           because you see its edges standing off the paper.
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+      <div id="popup" aria-hidden="true">
+        <div class="popup-shadow"></div>
+        <div class="popup-brace"></div>
+        <img class="popup-art" src="assets/popup.png" alt=""
+             onerror="placeholder(this, 'your pop-up drawing goes here')">
+      </div>
+
     </div><!-- /#book -->
 
     <nav id="controls">
