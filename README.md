@@ -234,8 +234,7 @@ shorten it, or copy an `<article class="leaf">` block and carry on there.
 ## The pop-up
 
 The last spread has a cutout that lies folded flat until he turns to it,
-then springs up off the crease, with a paper brace behind it and a shadow
-on the page under it.
+then springs up off the crease, with a shadow pooling on the page under it.
 
 Two things control it, both in `index.html`:
 

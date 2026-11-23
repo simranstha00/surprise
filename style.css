@@ -512,16 +512,11 @@ body.shut .leaf:first-child .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.55
 /* ==========================================================
    THE POP-UP
 
-   A real pop-up card is a cutout glued to two paper flaps that
-   meet on the centre crease. Shut, the flaps fold flat and the
-   cutout lies down with them. Opened, the flaps swing out and
-   push the cutout upright.
-
-   That is exactly what this is. The cutout is hinged along its
-   bottom edge on the crease and rotates from lying flat
-   (rotateX(-90deg), edge-on and invisible) to standing up
-   (rotateX(0)), with a translateZ to bring it in FRONT of the
-   page rather than flat against it.
+   The cutout is hinged along its bottom edge on the centre
+   crease. It rotates from lying flat (rotateX(-90deg), edge-on
+   and so invisible) to standing up (rotateX(0)), with a
+   translateZ to bring it in FRONT of the page rather than flat
+   against it.
 
    The two numbers that matter: folding takes .35s and a page
    turn takes .98s, so the cutout is always flat and gone before
@@ -556,30 +551,6 @@ body.popped #popup { opacity: 1; }
 body.popped .popup-art {
   transform: rotateX(0deg) translateZ(70px);
   /* springs past upright and settles back, the way paper does */
-  transition: transform .8s cubic-bezier(.34, 1.56, .64, 1);
-}
-
-/* the V-fold: the paper flaps holding the cutout up */
-.popup-brace {
-  position: absolute;
-  bottom: 0; left: 50%;
-  width: 184px; height: 66px;
-  margin-left: -92px;
-  transform-origin: bottom center;
-  transform: rotateX(-90deg);
-  transition: transform .35s ease;
-  background:
-    linear-gradient(90deg,
-      rgba(0,0,0,0) 48%, rgba(0,0,0,.16) 49.5%,
-      rgba(0,0,0,.16) 50.5%, rgba(0,0,0,0) 52%),   /* the crease down the middle */
-    /* paper tipping away from the light, so it reads as a separate
-       piece standing up rather than a shape printed on the page */
-    linear-gradient(to top, rgba(74,59,66,.26), rgba(74,59,66,.04) 70%),
-    var(--paper-2);
-  clip-path: polygon(0 100%, 100% 100%, 76% 0, 24% 0);
-}
-body.popped .popup-brace {
-  transform: rotateX(-34deg);            /* leaning back under the cutout */
   transition: transform .8s cubic-bezier(.34, 1.56, .64, 1);
 }
 
@@ -726,19 +697,17 @@ body.popped .popup-shadow {
   .photo-cluster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile.note p { font-size: 1.12rem; }
 
-  /* The pop-up centres on the page instead of the crease — at this width
-     there is no crease to fold out of, so the V-fold brace goes with it. */
+  /* the pop-up centres on the page instead of the crease */
   #popup {
     width: 230px; height: 230px;
     margin-left: -115px;
     bottom: 26%;
   }
-  .popup-brace { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .leaf, .letter, .env-flap, .scene, .load-dots span,
   #book, .page-under, .leaf:first-child .face.front,
   /* the cutout is simply already standing — no fold, no spring */
-  #popup, .popup-art, .popup-brace, .popup-shadow { transition-duration: .01ms !important; animation: none !important; }
+  #popup, .popup-art, .popup-shadow { transition-duration: .01ms !important; animation: none !important; }
 }
