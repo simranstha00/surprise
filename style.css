@@ -35,7 +35,17 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: radial-gradient(ellipse at 50% 35%, var(--bg-2), var(--bg) 70%);
+  /* Her pattern, tiled, with the dark room washed over the top of it. The
+     wash is what keeps the card readable: at full strength the pattern
+     competes with the cream pages and swallows the shadow under them.
+     The flat colour underneath means a missing background.jpg degrades to
+     the plain dark room rather than to white. */
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(42,33,53,.62), rgba(27,23,36,.86) 70%),
+    url('assets/background.jpg');
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 620px 310px;
   color: var(--ink);
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   overflow: hidden;
@@ -264,10 +274,67 @@ body.closed .page-under { opacity: 0; }
 /* Closing from the back has a problem the front never had: by now he has
    turned four pages and they are stacked on the left, so hiding the
    backing sheet alone leaves a slab of paper beside the back cover. Once
-   the card is closed those pages are underneath it, so they go. The delay
-   lets the last page finish its sweep before the stack disappears. */
-.leaf.turned { transition: transform .95s cubic-bezier(.35,.08,.25,1), opacity .35s ease; }
-body.closed .leaf.turned { opacity: 0; transition-delay: 0s, .6s; }
+   the card is closed those pages are underneath it, so they go.
+
+   The two halves of that stack have to go at different moments, which is
+   why there are two rules and not one. Hold them all back to let the last
+   page land and you get what this used to do: the pages cross the crease
+   at .48s, lie flat and solid by .72s, and only start fading at .6s — a
+   quarter of a second of opaque paper sitting beside the back cover. */
+
+.leaf.turned { transition: transform .95s cubic-bezier(.35,.08,.25,1), opacity .45s ease; }
+
+/* The dead stack: pages he turned a while ago. Nothing is covering them,
+   so they melt away with the backing sheet from the moment he clicks, and
+   are gone well before the page in flight reaches them. */
+body.closed .leaf.turned {
+  opacity: 0;
+  transition-duration: .95s, .45s;
+  transition-delay: 0s, .1s;
+}
+
+/* The page actually in flight — the last turned one, the only one with an
+   unturned page after it. It stays solid through its sweep, because a page
+   that dissolves in mid-air reads as a glitch, then fades as it lands so
+   it is gone exactly when the turn ends. It settles onto nothing: the
+   stack it would have landed on has already cleared. */
+body.closed .leaf.turned:has(+ .leaf:not(.turned)) {
+  transition-duration: .95s, .4s;
+  transition-delay: 0s, .55s;
+}
+
+/* The way onward, which only exists once the card has shut on its back
+   cover. Hidden rather than disabled: before the end there is nothing for
+   it to mean.
+
+   Louder than "open it again" directly beneath it, because one of them
+   goes forward and the other goes back, and at this point in the card
+   forward is the one he is meant to find. */
+#onward {
+  display: none;
+  /* Anchored to the controls row rather than to the viewport: there is
+     only ~29px between the counter and "open it again", so any fixed
+     offset lands on one of them. Absolute here also means it costs the
+     row no width, so the counter does not jump sideways when the card
+     shuts and the button appears. */
+  position: absolute;
+  left: calc(100% + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 11px 26px;
+  background: rgba(230,211,221,.08);
+  border: 1px solid rgba(230,211,221,.3);
+  border-radius: 999px;
+  color: #f2e5ec;
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: .18em;
+  cursor: pointer;
+  transition: background .3s ease, border-color .3s ease;
+}
+body.closed #onward { display: block; }
+#onward:hover { background: rgba(230,211,221,.16); border-color: rgba(230,211,221,.55); }
 
 /* the leaves sit in the right-hand half, so shifting the book a quarter
    of its width to the left puts the cover in the middle of the screen */
@@ -524,67 +591,80 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 
 
 /* ==========================================================
-   THE POP-UP
+   THE BLOOM
 
-   The cutout is hinged along its bottom edge on the centre
-   crease. It rotates from lying flat (rotateX(-90deg), edge-on
-   and so invisible) to standing up (rotateX(0)), with a
-   translateZ to bring it in FRONT of the page rather than flat
-   against it.
+   The screen after the card. Every cutout starts gathered just
+   below the bottom middle, almost too small to see, then travels
+   outward to its own place while it grows — different directions,
+   staggered starts, so the screen opens the way a bouquet does.
 
-   The two numbers that matter: folding takes .35s and a page
-   turn takes .98s, so the cutout is always flat and gone before
-   a turning page sweeps over where it was standing.
+   The timings here have to agree with BLOOM_STAGGER, BLOOM_TRAVEL
+   and BLOOM_HOLD in card.js, which is what decides when the
+   question comes up.
    ========================================================== */
 
-#popup {
-  position: absolute;
-  left: 50%;
-  bottom: 22%;              /* where it's hinged, up from the bottom edge */
-  width: 330px;
-  height: 330px;
-  margin-left: -165px;      /* centred on the crease */
-  transform-style: preserve-3d;
-  z-index: 20;              /* in front of the pages */
-  opacity: 0;
-  pointer-events: none;     /* clicking it still turns the page */
-  transition: opacity .25s ease;
-}
-body.popped #popup { opacity: 1; }
+/* The screen the cutouts fill once the card has shut. Each one is hinged
+   at its own bottom edge and folds up the way the single in-card pop-up
+   used to, on a stagger, so the screen populates in a wave. */
 
-/* the cutout */
+#field-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;          /* nothing shows while it is still below the edge */
+  pointer-events: none;      /* the click that skips belongs to the scene */
+}
+
+/* One cutout.
+
+   It starts gathered with all the others just under the bottom middle of
+   the screen, almost too small to see, and travels out to its own place
+   while it grows — so the screen opens like a bloom rather than a slide.
+   --dx/--dy are the offsets back to that shared starting point, set per
+   copy in card.js; --spin turns it a little on the way. */
+.field-one {
+  position: absolute;
+  width: var(--size, 140px);
+  height: var(--size, 140px);
+  margin: calc(var(--size, 140px) / -2) 0 0 calc(var(--size, 140px) / -2);
+
+  transform:
+    translate(var(--dx, 0), var(--dy, 0))
+    rotate(calc(var(--tilt, 0deg) + var(--spin, 0deg)))
+    scale(.06);
+  opacity: 0;
+
+  /* out and up, overshooting a touch at the end the way a thrown thing
+     settles. Opacity is quick and early: it should be visible for almost
+     the whole journey, not fade in at the end. */
+  transition:
+    transform 1.05s cubic-bezier(.22, .72, .3, 1.02),
+    opacity .28s ease-out;
+}
+
+body.field-up .field-one {
+  transform: translate(0, 0) rotate(var(--tilt, 0deg)) scale(1);
+  opacity: 1;
+}
+
+/* the cutout itself just fills its holder now — the fold-and-spring it
+   used to do belonged to a pop-up standing on a page, not to this */
 .popup-art {
   position: absolute;
-  bottom: 0; left: 0;
+  inset: 0;
   width: 100%;
-  transform-origin: bottom center;
-  transform: rotateX(-90deg);            /* folded flat into the page */
-  transition: transform .35s ease;       /* folds faster than a page turns */
-  filter: drop-shadow(0 12px 14px rgba(27,23,36,.3));
-}
-body.popped .popup-art {
-  transform: rotateX(0deg) translateZ(70px);
-  /* springs past upright and settles back, the way paper does */
-  transition: transform .8s cubic-bezier(.34, 1.56, .64, 1);
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(27,23,36,.5));
 }
 
-/* where it darkens the page it is standing on */
-.popup-shadow {
-  position: absolute;
-  bottom: -12px; left: 50%;
-  width: 214px; height: 34px;
-  margin-left: -107px;
-  border-radius: 50%;
-  background: rgba(74,59,66,.32);
-  filter: blur(11px);
-  opacity: 0;
-  transform: scale(.45);
-  transition: opacity .35s ease, transform .35s ease;
-}
-body.popped .popup-shadow {
-  opacity: 1;
-  transform: scale(1);
-  transition-duration: .8s;
+/* a placeholder cutout is a square of stripes, so the screen still fills
+   and still animates before any art exists */
+.field-one .ph {
+  min-height: 0;
+  height: 100%;
+  border-radius: 10px;
+  font-size: .7rem;
+  padding: 8px;
 }
 
 
@@ -631,12 +711,13 @@ body.popped .popup-shadow {
 /* ---- the arrows ---- */
 
 #controls {
+  position: relative;        /* #onward anchors to this row */
   display: flex;
   align-items: center;
   gap: 22px;
   color: #e6d3dd;
 }
-#controls button {
+#controls button:not(#onward) {
   width: 46px; height: 46px;
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,.22);
@@ -668,6 +749,119 @@ body.popped .popup-shadow {
 
 
 /* ==========================================================
+   The question, and the two endings
+
+   The panel is the card's own paper, so this reads as one more
+   page rather than as a form that turned up at the end.
+   ========================================================== */
+
+.panel {
+  max-width: 620px;
+  padding: 54px 56px;
+  background: var(--paper);
+  border-radius: 7px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.55);
+  text-align: center;
+}
+
+.panel h2 {
+  margin: 0 0 18px;
+  color: var(--accent);
+  font-size: 2.3rem;
+  font-weight: 600;
+}
+
+.panel p { color: var(--ink); font-size: 1.22rem; line-height: 1.5; margin: 0; }
+
+/* One round's line is showing at a time. They are all in the markup so
+   she can read them in order; .is-on is the one on screen. */
+#proposal .ask { display: none; min-height: 1.5em; }
+#proposal .ask.is-on { display: block; }
+
+.choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 36px;
+  min-height: 72px;          /* the row does not collapse as Yes shrinks */
+}
+
+#yes, #no {
+  font-family: inherit;
+  font-size: 1.15rem;
+  letter-spacing: .1em;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0 34px;
+  height: 64px;
+  color: #fff;
+  background: var(--accent);
+}
+
+/* Yes is the one that keeps getting away. Scaling the whole button keeps
+   its proportions and its text together; the transition is what makes the
+   shrink something he watches happen rather than something he finds. */
+#yes {
+  transform: scale(var(--yes-scale, 1));
+  transition: transform .45s cubic-bezier(.34, 1.3, .64, 1);
+}
+
+#no { background: #8a7680; }
+
+/* quiet, the way "open it again" is quiet: a door, not an invitation */
+.panel .back {
+  margin-top: 30px;
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: color .3s ease;
+}
+.panel .back:hover { color: var(--ink); }
+
+/* Out of the panel and down to the bottom middle of the screen, where
+   "open it again" already lives under the card. Same control, same place,
+   whichever screen he is on — and it keeps the panel to the words and the
+   two buttons that belong to the question. */
+.panel .restart {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: none;
+  border: none;
+  color: #e6d3dd;
+  font-family: inherit;
+  font-size: .95rem;
+  letter-spacing: .18em;
+  cursor: pointer;
+  opacity: .32;
+  transition: opacity .3s ease;
+}
+.panel .restart:hover { opacity: .8; }
+#yes:hover { filter: brightness(1.08); }
+#no:hover  { filter: brightness(1.08); }
+
+
+/* Only ever seen if a script broke. Loud on purpose. */
+#oops {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 9999;
+  padding: 12px 16px;
+  background: #7d1430;
+  color: #ffe9ef;
+  font: 13px/1.4 ui-monospace, Menlo, monospace;
+  letter-spacing: 0;
+}
+
+
+/* ==========================================================
    The placeholder you see until your drawings exist
    ========================================================== */
 
@@ -695,7 +889,9 @@ body.popped .popup-shadow {
 
 @media (max-width: 860px), (max-height: 620px) {
   :root { --env-w: 310px; --env-h: 204px; }
-  #book { width: 94vw; height: 72vh; perspective: 1600px; }
+  /* 66vh not 72vh: the controls row is two lines tall here, and the column
+     has to finish above "open it again" rather than on top of it. */
+  #book { width: 94vw; height: 66vh; perspective: 1600px; }
   #leaves { width: 100%; }          /* one page at a time, no spread */
   /* already a single page, nothing to centre */
   body.shut #book, body.closed #book { transform: none; }
@@ -712,17 +908,41 @@ body.popped .popup-shadow {
   .photo-cluster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile.note p { font-size: 1.12rem; }
 
-  /* the pop-up centres on the page instead of the crease */
-  #popup {
-    width: 230px; height: 230px;
-    margin-left: -115px;
-    bottom: 26%;
+  /* fewer, smaller cutouts would need JS; scaling them down is enough */
+  .field-one { width: calc(var(--size, 140px) * .62); height: calc(var(--size, 140px) * .62); }
+
+  /* There is no room beside the counter on a narrow screen — the pill ran
+     off the right edge, which would have hidden the only way into the rest
+     of it. It joins the row instead and wraps onto its own line, so the
+     scene re-centres around it rather than needing offsets tuned by hand. */
+  #controls { flex-wrap: wrap; row-gap: 14px; }
+  #onward {
+    position: static;
+    transform: none;
+    /* its own full-width line: flex-basis wins over width here, and a
+       wide pill is the right shape for a primary action on a phone */
+    flex-basis: 100%;
+    margin: 0 auto;
+    font-size: .92rem;
+    padding: 10px 22px;
   }
+
+  /* the panel breathes less so it fits a phone */
+  .panel { padding: 34px 26px; }
+  .panel h2 { font-size: 1.8rem; }
+  .choices { gap: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .leaf, .letter, .env-flap, .scene, .load-dots span,
   #book, .page-under, .leaf:first-child .face.front,
-  /* the cutout is simply already standing — no fold, no spring */
-  #popup, .popup-art, .popup-shadow { transition-duration: .01ms !important; animation: none !important; }
+  /* the cutouts are simply already in place — no bloom, no stagger, and
+     the field still hands over on its own timer */
+  .popup-art, .field-one, #yes {
+    transition-duration: .01ms !important;
+    /* the delays go too, or the closed card still waits out the stack's
+       fade on a machine that asked for no motion at all */
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
 }

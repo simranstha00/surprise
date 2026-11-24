@@ -1,4 +1,4 @@
-Your three drawings go in this folder, with exactly these names:
+Your drawings go in this folder, with exactly these names:
 
   loading.png     behind the loading screen, the first thing he sees
                   around 2400 x 1500, landscape
@@ -24,3 +24,16 @@ Until a file is here you'll see a striped placeholder in its place — except
 loading.png, where you just get the plain dark background.
 
 Photos, if you add a page with one, go in the photos/ folder.
+
+
+background.jpg is the pattern tiled behind everything, start to finish.
+It has to be a SEAMLESS tile or you will see the joins. A dark wash sits
+over it so the card still reads against it; both are set near the top of
+style.css.
+
+The cutouts for the screen after the card go in the popups/ folder —
+see popups/README.txt. Three to five of them.
+
+If you have an old popup.png in here, nothing uses it any more. The
+pop-up used to stand on a page inside the card; it has a whole screen to
+itself now. You can delete it.

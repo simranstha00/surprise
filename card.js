@@ -11,6 +11,7 @@
 var MIN_LOAD_MS = 900;         /* never flash by faster than this */
 var MAX_LOAD_MS = 6000;        /* give up waiting after this and go anyway */
 var TURN_MS     = 980;         /* must match the leaf transition in style.css */
+var POPUP_COUNT = 24;          /* how many cutouts fill the screen after the card */
 var OPEN_MS     = 1000;        /* must match the .opened letter transition */
 
 var body    = document.body;
@@ -26,18 +27,17 @@ var prevBtn = document.getElementById('prev');
 var nextBtn = document.getElementById('next');
 var counter = document.getElementById('counter');
 var again   = document.getElementById('again');
+var onward  = document.getElementById('onward');
+
+/* The act: what happens once the card has shut. */
+var field    = document.getElementById('field');
+var proposal = document.getElementById('proposal');
+var yesEnd   = document.getElementById('yes-end');
+var noEnd    = document.getElementById('no-end');
 
 var page  = 0;                 /* which leaf is face up on the right */
 var busy  = false;             /* true while something is animating */
 var timers = [];
-
-/* Which spread the pop-up belongs to. Found from the data-popup attribute
-   in index.html rather than written in here as a number, so moving the
-   attribute to a different page moves the pop-up, and adding pages before
-   it can't quietly point this at the wrong one. */
-var popupLeaf  = document.querySelector('.leaf[data-popup]');
-var popupPage  = popupLeaf ? leaves.indexOf(popupLeaf) : -1;
-var popupTimer = null;
 
 /* The back cover, found the same way. The card shuts onto it the way it
    started shut on the front one. */
@@ -48,7 +48,9 @@ var backPage = backLeaf ? leaves.indexOf(backLeaf) : -1;
 /* ---------- scenes ---------------------------------------- */
 
 function show(el){
-  [loading, scene, bookSc].forEach(function(s){ s.classList.toggle('is-active', s === el); });
+  [loading, scene, bookSc, field, proposal, yesEnd, noEnd].forEach(function(s){
+    s.classList.toggle('is-active', s === el);
+  });
 }
 
 function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
@@ -156,6 +158,257 @@ envelope.addEventListener('keydown', function(e){
 });
 
 
+/* ---------- the field of cutouts --------------------------- */
+
+/* Her cutouts live at assets/popups/01.png and up. Rather than ask her to
+   list them anywhere, we try a few and keep whichever actually decode, so
+   dropping in three files or five both work and neither needs a code edit.
+   A name that 404s resolves false and is simply left out. */
+
+var POPUP_TRIES = 6;           /* 01..06; she was asked for three to five */
+var fieldBuilt  = false;
+var fieldTimer  = null;
+
+function findCutouts(cb){
+  var srcs = [], pending = POPUP_TRIES;
+
+  for (var i = 1; i <= POPUP_TRIES; i++) {
+    (function(n){
+      var src = 'assets/popups/' + (n < 10 ? '0' + n : n) + '.png';
+      var img = new Image();
+      img.onload  = function(){ srcs[n] = src; settle(); };
+      img.onerror = function(){ settle(); };
+      img.src = src;
+    })(i);
+  }
+
+  function settle(){
+    if (--pending) return;
+    /* srcs is sparse and indexed by number, so filter keeps her order */
+    cb(srcs.filter(function(s){ return !!s; }));
+  }
+}
+
+/* A scatter that looks strewn by hand but lands in the same place every
+   time, so a layout she dislikes can be nudged rather than re-rolled.
+
+   mulberry32: it stays inside 32-bit integers the whole way. The obvious
+   LCG does not — seed * 1103515245 runs past the 2^53 where doubles stop
+   counting exactly, and the values it returns after that are not the
+   sequence anyone intended. */
+function seeded(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* Where the cutouts go.
+
+   Scattering them at random is what you reach for first, and it clumps:
+   with two dozen of them you reliably get a clot of six in one corner and
+   a bare stretch somewhere else, because that is what uniform random
+   looks like at this count.
+
+   So the screen is divided into a cell per cutout and each one is jittered
+   inside its own cell. Every part of the screen gets one, nothing lands on
+   top of anything else, and it still reads as strewn rather than ruled.
+   The cells are dealt out in shuffled order so the wave does not sweep
+   from one side to the other. */
+function scatterCells(count, rand){
+  var cols = Math.max(1, Math.ceil(Math.sqrt(count * 1.5)));
+  var rows = Math.max(1, Math.ceil(count / cols));
+
+  var X0 = 8, X1 = 92, Y0 = 10, Y1 = 88;     /* keep clear of the edges */
+  var cw = (X1 - X0) / cols;
+  var ch = (Y1 - Y0) / rows;
+
+  var cells = [];
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) cells.push([c, r]);
+  }
+
+  /* Fisher-Yates, on the same seeded source so the whole layout stays
+     reproducible */
+  for (var i = cells.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var tmp = cells[i]; cells[i] = cells[j]; cells[j] = tmp;
+  }
+
+  return cells.slice(0, count).map(function(cell){
+    /* the middle 64% of the cell, so neighbours keep their distance */
+    return {
+      left: X0 + cell[0] * cw + cw * (0.18 + 0.64 * rand()),
+      top:  Y0 + cell[1] * ch + ch * (0.18 + 0.64 * rand())
+    };
+  });
+}
+
+function buildField(srcs){
+  var art = document.getElementById('field-art');
+  var rand = seeded(20261124);
+  var spots = scatterCells(POPUP_COUNT, rand);
+  art.textContent = '';
+
+  for (var i = 0; i < POPUP_COUNT; i++) {
+    var holder = document.createElement('div');
+    holder.className = 'field-one';
+
+    /* Where it ends up: its own cell, jittered. */
+    var leftPct = spots[i].left;
+    var topPct  = spots[i].top;
+    holder.style.left = leftPct + '%';
+    holder.style.top  = topPct + '%';
+    holder.style.setProperty('--size', (90 + Math.round(rand() * 150)) + 'px');
+    holder.style.setProperty('--tilt', (-14 + rand() * 28).toFixed(1) + 'deg');
+
+    /* Where it starts: all of them together, just below the bottom middle
+       of the screen. These are the offsets back to that point from where
+       the copy will finish, so each one travels its own direction outward
+       and the whole thing opens like a bloom rather than a slide. */
+    holder.style.setProperty('--dx', (50 - leftPct).toFixed(2) + 'vw');
+    holder.style.setProperty('--dy', (104 - topPct).toFixed(2) + 'vh');
+
+    /* a little spin on the way out, so they turn as they travel */
+    holder.style.setProperty('--spin', (-40 + rand() * 80).toFixed(1) + 'deg');
+
+    /* the wave: each one a little after the last, shuffled so it does not
+       read as a sweep from one corner */
+    holder.style.transitionDelay = (rand() * BLOOM_STAGGER).toFixed(2) + 's';
+
+    if (srcs.length) {
+      var img = document.createElement('img');
+      img.className = 'popup-art';
+      img.alt = '';
+      img.src = srcs[i % srcs.length];
+      holder.appendChild(img);
+    } else {
+      var ph = document.createElement('div');
+      ph.className = 'ph popup-art';
+      ph.textContent = 'your cutouts go in assets/popups';
+      holder.appendChild(ph);
+    }
+
+    art.appendChild(holder);
+  }
+}
+
+/* Shows the field, fills it, lets the wave run, then goes on to the
+   question by itself.
+
+   The handover is a timer, deliberately. transitionend would be the
+   obvious hook and it is a trap: under prefers-reduced-motion the folds
+   are 0.01ms and the events can coalesce, and a cutout whose art never
+   decodes may not animate at all — either way he would be stranded on a
+   screen of drawings with no way forward. */
+function startField(){
+  show(field);
+  if (fieldBuilt) { armHandover(); return; }
+
+  findCutouts(function(srcs){
+    buildField(srcs);
+    fieldBuilt = true;
+
+    /* Reading a layout property forces the browser to commit the copies in
+       their folded state, so there is something for the fold to animate
+       from. requestAnimationFrame would be the usual way and it is not
+       dependable here: it stops firing in a tab that is not painting, and
+       the handover must not be hostage to that. */
+    void document.getElementById('field-art').offsetHeight;
+
+    body.classList.add('field-up');
+    armHandover();
+  });
+}
+
+function armHandover(){
+  clearTimeout(fieldTimer);
+  fieldTimer = setTimeout(goToProposal, FIELD_MS);
+}
+
+function goToProposal(){
+  clearTimeout(fieldTimer);
+  if (!field.classList.contains('is-active')) return;   /* he already left */
+  show(proposal);
+}
+
+/* How long the bloom takes, start to rest. These two have to agree with
+   the transition on .field-one in style.css. */
+var BLOOM_STAGGER = 1.15;      /* seconds between the first and the last */
+var BLOOM_TRAVEL  = 1.05;      /* seconds for one cutout to reach its place */
+var BLOOM_HOLD    = 1.1;       /* a beat to look at it before the question */
+
+var FIELD_MS = (BLOOM_STAGGER + BLOOM_TRAVEL + BLOOM_HOLD) * 1000;
+
+/* a click skips the rest of the wave for anyone impatient */
+field.addEventListener('click', goToProposal);
+
+
+/* ---------- the question ---------------------------------- */
+
+/* He gets five yeses: the question, then four confirms. The number of
+   rounds is however many .ask lines she wrote, so adding one in
+   index.html adds a round without touching this file.
+
+   Yes shrinks each round and No does not. The last scale is the one that
+   matters: small enough to be the joke, never so small he cannot land it.
+   24px is the floor, and YES_MIN below is what holds it there. */
+
+var asks   = Array.prototype.slice.call(document.querySelectorAll('#proposal .ask'));
+var ROUNDS = asks.length;
+var YES_MIN = 0.38;            /* against a 64px button, ~24px at the end */
+var yesBtn = document.getElementById('yes');
+var noBtn  = document.getElementById('no');
+var round  = 1;
+
+function yesScale(n){
+  if (ROUNDS < 2) return 1;
+  /* eased rather than linear, so the first shrink is gentle and the last
+     one is the punchline */
+  var t = (n - 1) / (ROUNDS - 1);
+  return 1 - (1 - YES_MIN) * (t * t);
+}
+
+function setRound(n){
+  round = n;
+  asks.forEach(function(p){
+    p.classList.toggle('is-on', +p.getAttribute('data-round') === n);
+  });
+  proposal.style.setProperty('--yes-scale', yesScale(n).toFixed(3));
+}
+
+yesBtn.addEventListener('click', function(){
+  if (round >= ROUNDS) { show(yesEnd); return; }
+  setRound(round + 1);
+});
+
+noBtn.addEventListener('click', function(){ show(noEnd); });
+
+/* The way back out of either ending. Back to the first round rather than
+   the one he left: he is being asked again, not resuming a transaction. */
+Array.prototype.forEach.call(
+  document.querySelectorAll('.back'),
+  function(btn){
+    btn.addEventListener('click', function(){
+      setRound(1);
+      show(proposal);
+    });
+  }
+);
+
+/* Everything the act accumulated, put back. Without this, a second run
+   opens on a Yes already shrunk to a dot and a field that never rebuilds. */
+function resetAct(){
+  clearTimeout(fieldTimer);
+  setRound(1);
+  body.classList.remove('field-up');
+  document.getElementById('field-art').textContent = '';
+  fieldBuilt = false;
+}
+
+
 /* ---------- turning the pages ----------------------------- */
 
 /* While nothing has been turned, the card is still closed on its cover:
@@ -189,34 +442,15 @@ function turn(dir){
   later(function(){ stack(); busy = false; }, TURN_MS);
 }
 
-/* The pop-up stands only while its own spread is the one showing.
-
-   Going TO it waits out the page turn first, so the cutout starts rising
-   as the page lands rather than through it. Going AWAY takes it down at
-   once — the fold takes .35s against a .98s turn, so it is flat and gone
-   well before the turning page sweeps over where it stood.
-
-   Clearing the pending rise on the way out is what stops a cutout that was
-   on its way up from arriving on a page he has already left. */
-
-function setPopup(){
-  if (popupPage < 0) return;                 /* no page is marked data-popup */
-  clearTimeout(popupTimer);
-  if (page === popupPage) {
-    popupTimer = setTimeout(function(){ body.classList.add('popped'); }, TURN_MS);
-  } else {
-    body.classList.remove('popped');
-  }
-}
-
 function update(){
   prevBtn.disabled = page === 0;
   nextBtn.disabled = page >= leaves.length - 1;
   counter.textContent = (page + 1) + ' / ' + leaves.length;
   body.classList.toggle('shut', page === 0);
   body.classList.toggle('closed', page === backPage);
-  setPopup();
 }
+
+onward.addEventListener('click', startField);
 
 nextBtn.addEventListener('click', function(){ turn(1); });
 prevBtn.addEventListener('click', function(){ turn(-1); });
@@ -238,8 +472,16 @@ book.addEventListener('click', function(e){
 
 /* ---------- open it again --------------------------------- */
 
-again.addEventListener('click', function(){
+/* "open it again" exists in the card and once more in each ending, so
+   neither ending is a dead end. They all do the same thing. */
+Array.prototype.forEach.call(
+  document.querySelectorAll('#again, .restart'),
+  function(btn){ btn.addEventListener('click', startOver); }
+);
+
+function startOver(){
   clearTimers();
+  resetAct();
   busy = false;
   page = 0;
   leaves.forEach(function(l){ l.classList.remove('turned'); });
@@ -250,8 +492,9 @@ again.addEventListener('click', function(){
   /* straight back to the sealed envelope — everything's loaded by now,
      so there's nothing to wait for and no loading screen to sit through */
   show(scene);
-});
+}
 
 
 stack();
 update();
+setRound(1);

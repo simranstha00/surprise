@@ -13,12 +13,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=bloom">
 
 <script>
 /* Shows a friendly placeholder wherever a drawing or photo isn't there yet,
    so the card is never broken while you're still making the art.
    Drop the real file in with the right name and the placeholder disappears. */
+/* If anything in card.js throws, say so on the page. A silent script
+   error looks exactly like a button that does nothing. */
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('oops') || document.createElement('div');
+  b.id = 'oops';
+  b.textContent = 'script error: ' + e.message +
+                  '  (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')';
+  if (!b.parentNode && document.body) document.body.appendChild(b);
+});
+
+/* Printed to the console so a stale cached copy is obvious at a glance. */
+window.CARD_BUILD = '2026-11-24 bloom';
+
 function placeholder(img, text){
   var d = document.createElement('div');
   d.className = 'ph ' + img.className;
@@ -200,24 +213,9 @@ function placeholder(img, text){
                  onerror="placeholder(this, 'your second drawing goes here')">
           </div>
 
-          <!-- SPREAD 3, LEFT HALF — deliberately bare. The pop-up stands
-               across the crease here, and anything on this page would be
-               standing behind it. -->
-          <div class="face back"></div>
-        </article>
-
-
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             SPREAD 3, RIGHT HALF — the pop-up page.
-
-             data-popup is what tells the card the pop-up belongs to THIS
-             spread. Move the attribute to another article and the pop-up
-             moves with it; you never touch card.js.
-
-             Like the left half, this page is bare on purpose.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-        <article class="leaf" data-popup>
-          <div class="face front"></div>
+          <!-- The inside of the back cover. Bare on purpose: he only ever
+               glimpses it as the card swings shut. A note tile would work
+               here if you want one. -->
           <div class="face back"></div>
         </article>
 
@@ -253,36 +251,101 @@ function placeholder(img, text){
 
       </div><!-- /#leaves -->
 
-      <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-           THE POP-UP
-
-           It sits out here rather than inside a page, because it stands
-           across the crease and a page is only half the card.
-
-           It folds flat until he turns to the page marked data-popup,
-           then springs upright. Your drawing goes at assets/popup.png —
-           it needs to be a cutout (a PNG with a transparent background),
-           because you see its edges standing off the paper.
-           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-      <div id="popup" aria-hidden="true">
-        <div class="popup-shadow"></div>
-        <img class="popup-art" src="assets/popup.png" alt=""
-             onerror="placeholder(this, 'your pop-up drawing goes here')">
-      </div>
-
     </div><!-- /#book -->
 
     <nav id="controls">
       <button id="prev" aria-label="Previous page">&#8249;</button>
       <span id="counter"></span>
       <button id="next" aria-label="Next page">&#8250;</button>
+
+      <!-- Only ever shown on the back cover, once the card has shut. It is
+           its own button rather than the › arrow on purpose: turning a page
+           and leaving the card are different enough that sharing one control
+           would get it mis-clicked at the worst moment. -->
+      <button id="onward">there's more &#8250;</button>
     </nav>
 
     <button id="again">open it again</button>
   </section>
 
+
+  <!-- ============================================================
+       SCENE 4 — the cutouts, all over the screen
+
+       Her drawings go in assets/popups/ as 01.png, 02.png and so on.
+       Three to five of them; the screen fills with copies either way.
+       They are built by card.js rather than written out here, because
+       there are two dozen of them and that is a lot of tags to read
+       past when you are looking for your own words.
+       ============================================================ -->
+  <section id="field" class="scene">
+    <div id="field-art" aria-hidden="true"></div>
+  </section>
+
+
+  <!-- ============================================================
+       SCENE 5 — the question
+
+       YOUR WORDS. The question, then one line per round of
+       are-you-sure. He gets five yeses in total: the question
+       itself, then the four confirms below it.
+
+       Add or remove an <p class="ask"> and the rounds follow —
+       the number of lines IS the number of rounds, and the Yes
+       button shrinks across however many there are.
+       ============================================================ -->
+  <section id="proposal" class="scene">
+    <div class="panel">
+      <h2>would you still love me if i was a worm?</h2>
+
+      <p class="ask" data-round="1">take your time. i'll wait.</p>
+      <p class="ask" data-round="2">are you sure?</p>
+      <p class="ask" data-round="3">really sure?</p>
+      <p class="ask" data-round="4">think carefully now.</p>
+      <p class="ask" data-round="5">last chance to change your mind.</p>
+
+      <div class="choices">
+        <button id="yes">yes</button>
+        <button id="no">no</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCENE 6 — he said yes
+
+       The real surprise is not on this screen. This line is the
+       handover: everything up to here has been the walk towards it.
+       ============================================================ -->
+  <section id="yes-end" class="scene">
+    <div class="panel">
+      <h2>check your dms for the surprise</h2>
+      <p>go on. i'll wait here.</p>
+      <button class="back">wait &#8212; go back</button>
+      <button class="restart">open it again</button>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCENE 7 — he said no
+
+       No sits there at full size the whole way through, so he can
+       reach it at any point and probably will, at least once. The
+       way back is why that is funny rather than final.
+       ============================================================ -->
+  <section id="no-end" class="scene">
+    <div class="panel">
+      <h2>okay i see how it is</h2>
+      <p>that's fine. completely fine.</p>
+      <button class="back">wait &#8212; go back</button>
+      <button class="restart">open it again</button>
+    </div>
+  </section>
+
 </main>
 
-<script src="card.js"></script>
+<script src="card.js?v=bloom"></script>
 </body>
 </html>
