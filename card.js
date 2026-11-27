@@ -420,13 +420,27 @@ function resetAct(){
 function stack(){
   var n = leaves.length;
   leaves.forEach(function(leaf, i){
-    /* turned pages pile up on the left, untouched ones on the right */
-    leaf.style.zIndex = leaf.classList.contains('turned') ? i : n - i;
+    /* Turned pages pile up on the left, untouched ones on the right, and
+       the two piles get RANGES THAT CANNOT MEET: turned sit at 0..n-1,
+       untouched at n+1..2n. They used to share 1..n, which put a page he
+       had already turned level with — or above — the page he was on.
+       Side by side on a spread that is invisible, but the moment the card
+       centres a single page (shut, closed, or a narrow window) the old
+       page was free to draw over the new one. */
+    leaf.style.zIndex = leaf.classList.contains('turned') ? i : 2 * n - i;
   });
 }
 
+/* One click remembered while a page is in the air. A turn takes TURN_MS,
+   which is most of a second, and anyone going back and forth through the
+   card clicks faster than that — every one of those clicks used to be
+   thrown away, so the card just ignored him. Holding one means the second
+   click lands as soon as the first page settles. Only ONE: mashing the
+   button should not wind up a queue that keeps turning after he stops. */
+var pending = 0;
+
 function turn(dir){
-  if (busy) return;
+  if (busy) { pending = dir; return; }
 
   var i = dir > 0 ? page : page - 1;
   if (i < 0 || i > leaves.length - 1) return;
@@ -434,12 +448,18 @@ function turn(dir){
 
   busy = true;
   var leaf = leaves[i];
-  leaf.style.zIndex = leaves.length + 1;              /* the one in flight goes on top */
+  leaf.style.zIndex = 2 * leaves.length + 1;          /* the one in flight, clear of both piles */
   leaf.classList.toggle('turned', dir > 0);
   page += dir;
 
   update();
-  later(function(){ stack(); busy = false; }, TURN_MS);
+  later(function(){
+    stack();
+    busy = false;
+    var next = pending;
+    pending = 0;
+    if (next) turn(next);                             /* the click he made mid-turn */
+  }, TURN_MS);
 }
 
 function update(){
@@ -483,6 +503,7 @@ function startOver(){
   clearTimers();
   resetAct();
   busy = false;
+  pending = 0;                       /* a click held from before the restart is not his any more */
   page = 0;
   leaves.forEach(function(l){ l.classList.remove('turned'); });
   stack();

@@ -8,12 +8,12 @@
      The title shows in his browser tab. Careful: he'll see this
      before he sees anything else, so don't spoil the surprise.
      ============================================================ -->
-<title>For you</title>
+<title>Surprise</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=bloom">
+<link rel="stylesheet" href="style.css?v=flip">
 
 <script>
 /* Shows a friendly placeholder wherever a drawing or photo isn't there yet,
@@ -30,7 +30,7 @@ window.addEventListener('error', function (e) {
 });
 
 /* Printed to the console so a stale cached copy is obvious at a glance. */
-window.CARD_BUILD = '2026-11-24 bloom';
+window.CARD_BUILD = '2026-11-25 flip';
 
 function placeholder(img, text){
   var d = document.createElement('div');
@@ -106,7 +106,7 @@ function placeholder(img, text){
              The card starts closed on this. Leave it as it is.
              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
         <article class="leaf">
-          <div class="face front face-art">
+          <div class="face front face-art face-art-whole">
             <img src="assets/cover.png" alt=""
                  onerror="placeholder(this, 'your goofy drawing goes here')">
           </div>
@@ -325,6 +325,15 @@ function placeholder(img, text){
       <button class="back">wait &#8212; go back</button>
       <button class="restart">open it again</button>
     </div>
+
+    <!-- The reaction that turns up beside the words, and keeps moving while
+         he reads them. Put yours at assets/yes-ending.gif — square, around
+         800 x 800, transparent background. It comes after the panel so the
+         line lands first and the gif is the answer to it. If the file isn't
+         there the img removes itself and the panel re-centres, so the ending
+         still reads on its own. -->
+    <img id="yes-art" src="assets/yes-ending.gif" alt=""
+         onerror="this.remove()">
   </section>
 
 
@@ -336,6 +345,13 @@ function placeholder(img, text){
        way back is why that is funny rather than final.
        ============================================================ -->
   <section id="no-end" class="scene">
+    <!-- The sulking face that turns up beside the words. Put yours at
+         assets/no-ending.png — a cutout, transparent background. If it
+         isn't there the img removes itself and the panel re-centres,
+         so the ending still reads on its own. -->
+    <img id="no-art" src="assets/no-ending.png" alt=""
+         onerror="this.remove()">
+
     <div class="panel">
       <h2>okay i see how it is</h2>
       <p>that's fine. completely fine.</p>
@@ -346,6 +362,6 @@ function placeholder(img, text){
 
 </main>
 
-<script src="card.js?v=bloom"></script>
+<script src="card.js?v=flip"></script>
 </body>
 </html>

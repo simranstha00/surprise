@@ -63,12 +63,22 @@ html, body {
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 28px;
   opacity: 0;
   pointer-events: none;
   transition: opacity .7s ease;
+
+  /* A scene that doesn't fit — a long letter, a short laptop, a window
+     dragged small — scrolls instead of being cut off.
+
+     `safe` is the whole trick. A centred flex child that is bigger than
+     its box overflows equally at both ends, and the half above the top
+     edge can't be scrolled back to: the scrollbar only reaches downwards.
+     `safe center` centres while there is room and gives way to the start
+     edge the moment there isn't, so everything stays reachable. */
+  overflow: auto;
+  align-items: safe center;
+  justify-content: safe center;
 }
 .scene.is-active { opacity: 1; pointer-events: auto; }
 
@@ -181,7 +191,9 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
   transition: transform .9s cubic-bezier(.2,.85,.3,1) .5s,
               border-radius .5s ease;
 }
-.letter-art, .letter .ph { width: 100%; height: 100%; object-fit: cover; }
+/* Same drawing as the cover, so it is fitted the same way — whole, and
+   standing on the bottom edge. See .face-art-whole further down. */
+.letter-art, .letter .ph { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 
 .env-front {
   inset: 0;
@@ -282,15 +294,29 @@ body.closed .page-under { opacity: 0; }
    at .48s, lie flat and solid by .72s, and only start fading at .6s — a
    quarter of a second of opaque paper sitting beside the back cover. */
 
-.leaf.turned { transition: transform .95s cubic-bezier(.35,.08,.25,1), opacity .45s ease; }
+/* The fade happens on the FACES, never on the leaf itself.
+
+   This matters more than it looks. opacity below 1 makes an element a
+   grouping element, and a grouping element's transform-style is forced
+   to flat no matter what the stylesheet says — the leaf stops being a
+   3D object and becomes a flat picture of one. A flat leaf does not cull
+   its own back face, so the page he already turned stops hiding its
+   front and renders it MIRRORED, face up, on top of the back cover: he
+   turns to the last page and sees page two there, backwards.
+
+   getComputedStyle still reports preserve-3d while this is happening —
+   the flattening is the used value, not the computed one — so it does
+   not show up in devtools either. Fade the faces and the leaf keeps its
+   3D, the back face keeps being culled, and nothing comes through. */
+.leaf > .face { transition: opacity .45s ease; }
 
 /* The dead stack: pages he turned a while ago. Nothing is covering them,
    so they melt away with the backing sheet from the moment he clicks, and
    are gone well before the page in flight reaches them. */
-body.closed .leaf.turned {
+body.closed .leaf.turned > .face {
   opacity: 0;
-  transition-duration: .95s, .45s;
-  transition-delay: 0s, .1s;
+  transition-duration: .45s;
+  transition-delay: .1s;
 }
 
 /* The page actually in flight — the last turned one, the only one with an
@@ -298,9 +324,9 @@ body.closed .leaf.turned {
    that dissolves in mid-air reads as a glitch, then fades as it lands so
    it is gone exactly when the turn ends. It settles onto nothing: the
    stack it would have landed on has already cleared. */
-body.closed .leaf.turned:has(+ .leaf:not(.turned)) {
-  transition-duration: .95s, .4s;
-  transition-delay: 0s, .55s;
+body.closed .leaf.turned:has(+ .leaf:not(.turned)) > .face {
+  transition-duration: .4s;
+  transition-delay: .55s;
 }
 
 /* The way onward, which only exists once the card has shut on its back
@@ -397,6 +423,17 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 /* a page that is nothing but a picture */
 .face-art { padding: 0; }
 .face-art img, .face-art .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 0 7px 7px 0; }
+
+/* The cover, where the drawing is a cutout rather than a full page.
+   A page is portrait; a cutout is usually square, and "cover" would
+   crop the sides off it — hair, ears, whatever is out at the edges.
+   So the cover shows the drawing WHOLE instead, sitting on the bottom
+   of the page with paper above it, the way a figure stands on a card.
+   A drawing that is already page-shaped fills the page as before. */
+.face-art-whole img, .face-art-whole .ph {
+  object-fit: contain;
+  object-position: center bottom;
+}
 
 
 /* ==========================================================
@@ -848,6 +885,48 @@ body.field-up .field-one {
 #no:hover  { filter: brightness(1.08); }
 
 
+/* The sulking face beside the "no" ending. The scene turns into a row
+   so the drawing stands next to the words rather than above them — it is
+   reacting to what the panel says, and side by side is how that reads.
+   The tilt is the same hand as the scrapbook tiles.
+
+   The padding is what the pair scroll clear of if they ever outgrow the
+   window. If assets/no-ending.png isn't there the img removes itself, the
+   row has one child again and the panel sits centred, exactly as before. */
+#no-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
+
+#no-art {
+  /* As tall as the panel standing next to it, so the two read as a pair
+     rather than as a picture with a caption. It has to be a number:
+     align-items: stretch matches the other way round and would pull the
+     panel up to this drawing's own 800px. If you rewrite the ending and
+     the panel changes height, change this to match it. */
+  height: 252px;
+  width: auto;
+  flex-shrink: 0;
+  transform: rotate(-4deg);
+  /* a cutout, so the shadow follows the drawing and not a box around it */
+  filter: drop-shadow(0 16px 26px rgba(0,0,0,.45));
+}
+
+
+/* The "yes" ending is the same pair, mirrored. The drawing sits after the
+   panel in the markup here, so the line reads first and the gif answers it,
+   and the tilt leans the other way to match. Being a gif changes nothing
+   about the layout — it is a square cutout like the other one, and it loops
+   on its own for as long as he stays on the screen. */
+#yes-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
+
+#yes-art {
+  /* the panel's height, for the same reason as #no-art above */
+  height: 252px;
+  width: auto;
+  flex-shrink: 0;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 16px 26px rgba(0,0,0,.45));
+}
+
+
 /* Only ever seen if a script broke. Loud on purpose. */
 #oops {
   position: fixed;
@@ -929,9 +1008,23 @@ body.field-up .field-one {
 
   /* the panel breathes less so it fits a phone */
   .panel { padding: 34px 26px; }
+  /* and the ending drawings come down with it — same height as the panel,
+     which is 202px once the padding above has shrunk */
+  #no-art, #yes-art { height: 202px; }
   .panel h2 { font-size: 1.8rem; }
   .choices { gap: 18px; }
 }
+
+/* Only when the window is genuinely NARROW do the drawing and the panel
+   stop being a row. A short, wide window — a browser not maximised on a
+   laptop — is exactly where side by side wins: it is the arrangement that
+   needs the least height. That is why this is its own query rather than
+   another line inside the one above, which fires on short windows too. */
+@media (max-width: 860px) {
+  #no-end, #yes-end { flex-direction: column; gap: 16px; }
+  #no-art, #yes-art { height: clamp(120px, 28vh, 190px); }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .leaf, .letter, .env-flap, .scene, .load-dots span,
