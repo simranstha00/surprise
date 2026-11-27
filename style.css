@@ -885,17 +885,21 @@ body.field-up .field-one {
 #no:hover  { filter: brightness(1.08); }
 
 
-/* The sulking face beside the "no" ending. The scene turns into a row
-   so the drawing stands next to the words rather than above them — it is
-   reacting to what the panel says, and side by side is how that reads.
-   The tilt is the same hand as the scrapbook tiles.
+/* The gif beside the "yes" ending. The scene turns into a row so the
+   drawing stands next to the words rather than above them — it is reacting
+   to what the panel says, and side by side is how that reads. It comes
+   after the panel in the markup, so the line lands first and the drawing
+   answers it. The tilt is the same hand as the scrapbook tiles.
+
+   The "no" ending has no drawing — it is words alone, and the sulk lands
+   harder that way — so this is the only ending that becomes a row.
 
    The padding is what the pair scroll clear of if they ever outgrow the
-   window. If assets/no-ending.png isn't there the img removes itself, the
-   row has one child again and the panel sits centred, exactly as before. */
-#no-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
+   window. If assets/yes-ending.gif isn't there the img removes itself, the
+   row has one child again and the panel sits centred. */
+#yes-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
 
-#no-art {
+#yes-art {
   /* As tall as the panel standing next to it, so the two read as a pair
      rather than as a picture with a caption. It has to be a number:
      align-items: stretch matches the other way round and would pull the
@@ -904,25 +908,8 @@ body.field-up .field-one {
   height: 252px;
   width: auto;
   flex-shrink: 0;
-  transform: rotate(-4deg);
-  /* a cutout, so the shadow follows the drawing and not a box around it */
-  filter: drop-shadow(0 16px 26px rgba(0,0,0,.45));
-}
-
-
-/* The "yes" ending is the same pair, mirrored. The drawing sits after the
-   panel in the markup here, so the line reads first and the gif answers it,
-   and the tilt leans the other way to match. Being a gif changes nothing
-   about the layout — it is a square cutout like the other one, and it loops
-   on its own for as long as he stays on the screen. */
-#yes-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
-
-#yes-art {
-  /* the panel's height, for the same reason as #no-art above */
-  height: 252px;
-  width: auto;
-  flex-shrink: 0;
   transform: rotate(4deg);
+  /* a cutout, so the shadow follows the drawing and not a box around it */
   filter: drop-shadow(0 16px 26px rgba(0,0,0,.45));
 }
 
@@ -1008,9 +995,9 @@ body.field-up .field-one {
 
   /* the panel breathes less so it fits a phone */
   .panel { padding: 34px 26px; }
-  /* and the ending drawings come down with it — same height as the panel,
-     which is 202px once the padding above has shrunk */
-  #no-art, #yes-art { height: 202px; }
+  /* and the drawing comes down with it — same height as the panel, which
+     is 202px once the padding above has shrunk */
+  #yes-art { height: 202px; }
   .panel h2 { font-size: 1.8rem; }
   .choices { gap: 18px; }
 }
@@ -1021,8 +1008,8 @@ body.field-up .field-one {
    needs the least height. That is why this is its own query rather than
    another line inside the one above, which fires on short windows too. */
 @media (max-width: 860px) {
-  #no-end, #yes-end { flex-direction: column; gap: 16px; }
-  #no-art, #yes-art { height: clamp(120px, 28vh, 190px); }
+  #yes-end { flex-direction: column; gap: 16px; }
+  #yes-art { height: clamp(120px, 28vh, 190px); }
 }
 
 
