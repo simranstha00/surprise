@@ -4,10 +4,19 @@ Your drawings go in this folder, with exactly these names:
                   around 2400 x 1500, landscape
 
   cover.png       rises out of the envelope, and is the card's cover
-                  around 1080 x 1360, PORTRAIT
+                  around 1080 x 1360, PORTRAIT -- or a square cutout,
+                  around 800 x 800, which stands on the bottom of the
+                  page with paper above it. Either shape works here;
+                  nothing gets cropped off a square one.
 
   last-page.png   the last page of the card
                   around 1080 x 1360, PORTRAIT
+
+  yes-ending.gif  stands beside the words if he says yes, and loops
+                  square, around 800 x 800, transparent background.
+                  A GIF, so it moves -- around 3 seconds, and it plays
+                  over and over for as long as he's on that screen.
+                  Make sure it loops cleanly; the restart is visible.
 
 cover.png appears twice in the card on purpose — out of the envelope and
 then as the cover it settles onto. It's meant to be the same picture, so
@@ -21,7 +30,9 @@ If yours is a photo rather than a drawing, save it as loading.jpg instead
 and change that one word in index.html, under SCENE 1.
 
 Until a file is here you'll see a striped placeholder in its place — except
-loading.png, where you just get the plain dark background.
+loading.png, where you just get the plain dark background, and
+yes-ending.gif, which simply isn't there and lets the words centre on
+their own.
 
 Photos, if you add a page with one, go in the photos/ folder.
 
