@@ -13,11 +13,8 @@
 <link rel="stylesheet" href="style.css?v=flip">
 
 <script>
-/* Shows a friendly placeholder wherever a drawing or photo isn't there yet,
-   so the card is never broken while you're still making the art.
-   Drop the real file in with the right name and the placeholder disappears. */
-/* If anything in card.js throws, say so on the page. A silent script
-   error looks exactly like a button that does nothing. */
+/* A placeholder wherever art is missing, so the card is never broken while you are still drawing. */
+/* If card.js throws, say so on the page: a silent script error looks exactly like a dead button. */
 window.addEventListener('error', function (e) {
   var b = document.getElementById('oops') || document.createElement('div');
   b.id = 'oops';
