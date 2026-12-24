@@ -1,8 +1,5 @@
 /* ==========================================================
-   Birthday card — all the look and all the motion.
-
-   The colours below are the only thing worth changing here.
-   Everything under "MOTION" and below is machinery.
+   Birthday card
    ========================================================== */
 
 :root {
@@ -283,66 +280,21 @@ body.opened .letter {
 body.shut .page-under,
 body.closed .page-under { opacity: 0; }
 
-/* Closing from the back has a problem the front never had: by now he has
-   turned four pages and they are stacked on the left, so hiding the
-   backing sheet alone leaves a slab of paper beside the back cover. Once
-   the card is closed those pages are underneath it, so they go.
-
-   The two halves of that stack have to go at different moments, which is
-   why there are two rules and not one. Hold them all back to let the last
-   page land and you get what this used to do: the pages cross the crease
-   at .48s, lie flat and solid by .72s, and only start fading at .6s — a
-   quarter of a second of opaque paper sitting beside the back cover. */
-
-/* The fade happens on the FACES, never on the leaf itself.
-
-   This matters more than it looks. opacity below 1 makes an element a
-   grouping element, and a grouping element's transform-style is forced
-   to flat no matter what the stylesheet says — the leaf stops being a
-   3D object and becomes a flat picture of one. A flat leaf does not cull
-   its own back face, so the page he already turned stops hiding its
-   front and renders it MIRRORED, face up, on top of the back cover: he
-   turns to the last page and sees page two there, backwards.
-
-   getComputedStyle still reports preserve-3d while this is happening —
-   the flattening is the used value, not the computed one — so it does
-   not show up in devtools either. Fade the faces and the leaf keeps its
-   3D, the back face keeps being culled, and nothing comes through. */
 .leaf > .face { transition: opacity .45s ease; }
 
-/* The dead stack: pages he turned a while ago. Nothing is covering them,
-   so they melt away with the backing sheet from the moment he clicks, and
-   are gone well before the page in flight reaches them. */
 body.closed .leaf.turned > .face {
   opacity: 0;
   transition-duration: .45s;
   transition-delay: .1s;
 }
 
-/* The page actually in flight — the last turned one, the only one with an
-   unturned page after it. It stays solid through its sweep, because a page
-   that dissolves in mid-air reads as a glitch, then fades as it lands so
-   it is gone exactly when the turn ends. It settles onto nothing: the
-   stack it would have landed on has already cleared. */
 body.closed .leaf.turned:has(+ .leaf:not(.turned)) > .face {
   transition-duration: .4s;
   transition-delay: .55s;
 }
 
-/* The way onward, which only exists once the card has shut on its back
-   cover. Hidden rather than disabled: before the end there is nothing for
-   it to mean.
-
-   Louder than "open it again" directly beneath it, because one of them
-   goes forward and the other goes back, and at this point in the card
-   forward is the one he is meant to find. */
 #onward {
   display: none;
-  /* Anchored to the controls row rather than to the viewport: there is
-     only ~29px between the counter and "open it again", so any fixed
-     offset lands on one of them. Absolute here also means it costs the
-     row no width, so the counter does not jump sideways when the card
-     shuts and the button appears. */
   position: absolute;
   left: calc(100% + 20px);
   top: 50%;
@@ -362,13 +314,9 @@ body.closed .leaf.turned:has(+ .leaf:not(.turned)) > .face {
 body.closed #onward { display: block; }
 #onward:hover { background: rgba(230,211,221,.16); border-color: rgba(230,211,221,.55); }
 
-/* the leaves sit in the right-hand half, so shifting the book a quarter
-   of its width to the left puts the cover in the middle of the screen */
 body.shut #book,
 body.closed #book { transform: translateX(-25%); }
 
-/* .page-under was carrying the book's shadow and is now invisible, so the
-   shut cover casts its own: one shadow closed, the spread's shadow open */
 .leaf:first-child .face.front,
 .leaf[data-back] .face.front { transition: box-shadow .95s cubic-bezier(.35,.08,.25,1); }
 body.shut .leaf:first-child .face.front,
@@ -424,30 +372,22 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 .face-art { padding: 0; }
 .face-art img, .face-art .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 0 7px 7px 0; }
 
-/* The cover, where the drawing is a cutout rather than a full page.
-   A page is portrait; a cutout is usually square, and "cover" would
-   crop the sides off it — hair, ears, whatever is out at the edges.
-   So the cover shows the drawing WHOLE instead, sitting on the bottom
-   of the page with paper above it, the way a figure stands on a card.
-   A drawing that is already page-shaped fills the page as before. */
 .face-art-whole img, .face-art-whole .ph {
   object-fit: contain;
   object-position: center bottom;
 }
 
+/* Same thing, but sitting in the middle of the page instead of standing on
+   its bottom edge. For a picture that isn't the shape of a page — a square
+   drawing, a gif — so none of it gets cropped away. */
+.face-art-centred img, .face-art-centred .ph {
+  object-fit: contain;
+  object-position: center;
+}
+
 
 /* ==========================================================
    SCRAPBOOK PAGES — pages made of tiles instead of paragraphs
-
-   A page becomes a scrapbook by adding "scrap" to its class, plus
-   a layout: "scrap-left" or "scrap-right". Inside it you paste
-   tiles. README.md has a paste-ready block for each kind.
-
-   The one rule worth knowing: a page is a fixed sheet of paper, so
-   the rows never grow past it. A tile with far more words than fit
-   scrolls inside itself rather than shoving its neighbours off the
-   page. If you're scrolling, that's the page telling you to start
-   a new one.
    ========================================================== */
 
 .face.scrap {
@@ -459,17 +399,11 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* the left half: a banner across the top, photos filling the rest.
-   The banner row is "auto" because its height is fixed by the letters —
-   safe in a way a row of your words would not be. */
 .scrap-left  { grid-template-rows: minmax(0, auto) minmax(0, 1fr); }
 
 /* the right half: two notes, then the signoff beside a sticker */
 .scrap-right { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .75fr); }
 
-/* a near-empty page: one tile, floated in the middle of all that paper.
-   The tile sizes to its words rather than stretching — a single line in a
-   page-sized card reads as a mistake, not as quiet. */
 .face.scrap-quiet {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -538,30 +472,39 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 
 
 /* ---- photos ---- */
-
-/* a plain wrapper. Add or delete a photo tile inside it and the
-   cluster re-arranges itself — there is no fixed number. */
+/* Two rows that split whatever height the page has left over. They used
+   to be auto, which let a tile ask for more room than the row had and
+   get its bottom sliced off by the overflow below. */
 .photo-cluster {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  align-content: center;
+  align-content: stretch;
   min-height: 0;
   overflow: hidden;
 }
 
 .tile.photo {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   padding: 7px 7px 20px;        /* the thick bottom edge of a printed photo */
   border-radius: 2px;
   box-shadow: 0 7px 16px rgba(74,59,66,.2);
+  min-height: 0;
   overflow: hidden;
 }
+/* The picture takes the height the frame actually has and sits whole
+   inside it, so nothing is cropped whatever shape the photo is — a tall
+   phone shot and a wide one both arrive intact. The tint is what you see
+   in the leftover strip; it reads as the mount behind a print. */
 .tile.photo img, .tile.photo .ph {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  flex: 1;
+  object-fit: contain;
+  background: rgba(74, 59, 66, .06);
   min-height: 0;
   border-radius: 1px;
 }
@@ -629,20 +572,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 
 /* ==========================================================
    THE BLOOM
-
-   The screen after the card. Every cutout starts gathered just
-   below the bottom middle, almost too small to see, then travels
-   outward to its own place while it grows — different directions,
-   staggered starts, so the screen opens the way a bouquet does.
-
-   The timings here have to agree with BLOOM_STAGGER, BLOOM_TRAVEL
-   and BLOOM_HOLD in card.js, which is what decides when the
-   question comes up.
    ========================================================== */
-
-/* The screen the cutouts fill once the card has shut. Each one is hinged
-   at its own bottom edge and folds up the way the single in-card pop-up
-   used to, on a stagger, so the screen populates in a wave. */
 
 #field-art {
   position: absolute;
@@ -651,13 +581,6 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
   pointer-events: none;      /* the click that skips belongs to the scene */
 }
 
-/* One cutout.
-
-   It starts gathered with all the others just under the bottom middle of
-   the screen, almost too small to see, and travels out to its own place
-   while it grows — so the screen opens like a bloom rather than a slide.
-   --dx/--dy are the offsets back to that shared starting point, set per
-   copy in card.js; --spin turns it a little on the way. */
 .field-one {
   position: absolute;
   width: var(--size, 140px);
@@ -885,26 +808,9 @@ body.field-up .field-one {
 #no:hover  { filter: brightness(1.08); }
 
 
-/* The gif beside the "yes" ending. The scene turns into a row so the
-   drawing stands next to the words rather than above them — it is reacting
-   to what the panel says, and side by side is how that reads. It comes
-   after the panel in the markup, so the line lands first and the drawing
-   answers it. The tilt is the same hand as the scrapbook tiles.
-
-   The "no" ending has no drawing — it is words alone, and the sulk lands
-   harder that way — so this is the only ending that becomes a row.
-
-   The padding is what the pair scroll clear of if they ever outgrow the
-   window. If assets/yes-ending.gif isn't there the img removes itself, the
-   row has one child again and the panel sits centred. */
 #yes-end { flex-direction: row; gap: 14px; padding: 28px 20px; }
 
 #yes-art {
-  /* As tall as the panel standing next to it, so the two read as a pair
-     rather than as a picture with a caption. It has to be a number:
-     align-items: stretch matches the other way round and would pull the
-     panel up to this drawing's own 800px. If you rewrite the ending and
-     the panel changes height, change this to match it. */
   height: 252px;
   width: auto;
   flex-shrink: 0;
@@ -977,10 +883,6 @@ body.field-up .field-one {
   /* fewer, smaller cutouts would need JS; scaling them down is enough */
   .field-one { width: calc(var(--size, 140px) * .62); height: calc(var(--size, 140px) * .62); }
 
-  /* There is no room beside the counter on a narrow screen — the pill ran
-     off the right edge, which would have hidden the only way into the rest
-     of it. It joins the row instead and wraps onto its own line, so the
-     scene re-centres around it rather than needing offsets tuned by hand. */
   #controls { flex-wrap: wrap; row-gap: 14px; }
   #onward {
     position: static;
@@ -1002,11 +904,6 @@ body.field-up .field-one {
   .choices { gap: 18px; }
 }
 
-/* Only when the window is genuinely NARROW do the drawing and the panel
-   stop being a row. A short, wide window — a browser not maximised on a
-   laptop — is exactly where side by side wins: it is the arrangement that
-   needs the least height. That is why this is its own query rather than
-   another line inside the one above, which fires on short windows too. */
 @media (max-width: 860px) {
   #yes-end { flex-direction: column; gap: 16px; }
   #yes-art { height: clamp(120px, 28vh, 190px); }
