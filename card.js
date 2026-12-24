@@ -365,6 +365,8 @@ var lastDodge = 0;
 var YES_EDGE  = 14;            /* closest it lands to a screen edge */
 var YES_SCARE = 132;           /* how near the pointer gets before it bolts */
 var YES_COOL  = 300;           /* ms, so one mouse sweep costs one escape */
+var YES_READ  = 750;           /* ms of stillness after a round, to read the new line */
+var settleUntil = 0;
 
 function msNow(){ return window.performance ? performance.now() : +new Date(); }
 
@@ -427,7 +429,8 @@ function dodgeFrom(px, py){
 function setRound(n){
   round = n;
   dodges = 0;
-  lastDodge = msNow();          /* a beat's grace, so the new line gets read */
+  lastDodge = msNow();
+  settleUntil = msNow() + YES_READ;   /* it stands still while he reads */
   asks.forEach(function(p){
     p.classList.toggle('is-on', +p.getAttribute('data-round') === n);
   });
@@ -438,7 +441,8 @@ function setRound(n){
 if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
   proposal.addEventListener('pointermove', function(e){
     if (e.pointerType === 'touch') return;
-    if (yesCaught() || msNow() - lastDodge < YES_COOL) return;
+    if (yesCaught() || msNow() < settleUntil) return;
+    if (msNow() - lastDodge < YES_COOL) return;
     var r = yesBtn.getBoundingClientRect();
     if (gap(e.clientX, e.clientY, r.left + r.width / 2, r.top + r.height / 2)
         < YES_SCARE + r.width / 2) dodgeFrom(e.clientX, e.clientY);
@@ -483,8 +487,7 @@ Array.prototype.forEach.call(
   }
 );
 
-/* Everything the act accumulated, put back. Without this, a second run
-   opens on a Yes already shrunk to a dot and a field that never rebuilds. */
+/* Without this, a second run opens mid-chase on a field that never rebuilds. */
 function resetAct(){
   clearTimeout(fieldTimer);
   setRound(1);

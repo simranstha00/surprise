@@ -735,8 +735,27 @@ body.field-up .field-one {
 
 /* One round's line is showing at a time. They are all in the markup so
    she can read them in order; .is-on is the one on screen. */
-#proposal .ask { display: none; min-height: 1.5em; }
-#proposal .ask.is-on { display: block; }
+#proposal .ask {
+  display: none;
+  min-height: 1.6em;
+  /* louder than body text: his eye is off chasing Yes when this changes */
+  font-size: 1.5rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* display none -> block restarts the animation, so it replays every round */
+#proposal .ask.is-on {
+  display: block;
+  /* the delay lets Yes land home first, so his eye follows it to the words */
+  animation: ask-in .5s cubic-bezier(.2, .9, .3, 1) .14s both;
+}
+
+@keyframes ask-in {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
 
 .choices {
   display: flex;
@@ -913,6 +932,7 @@ body.field-up .field-one {
      is 202px once the padding above has shrunk */
   #yes-art { height: 202px; }
   .panel h2 { font-size: 1.8rem; }
+  #proposal .ask { font-size: 1.25rem; }
   .choices { gap: 18px; }
 }
 
@@ -927,7 +947,7 @@ body.field-up .field-one {
   #book, .page-under, .leaf:first-child .face.front,
   /* the cutouts are simply already in place — no bloom, no stagger, and
      the field still hands over on its own timer */
-  .popup-art, .field-one, #yes {
+  .popup-art, .field-one, #yes, #proposal .ask.is-on {
     transition-duration: .01ms !important;
     /* the delays go too, or the closed card still waits out the stack's
        fade on a machine that asked for no motion at all */
