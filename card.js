@@ -348,41 +348,126 @@ field.addEventListener('click', goToProposal);
 
 /* ---------- the question ---------------------------------- */
 
-/* He gets five yeses: the question, then four confirms. The number of
-   rounds is however many .ask lines she wrote, so adding one in
-   index.html adds a round without touching this file.
+/* Five yeses: the question, then four confirms. Rounds = however many
+   .ask lines are in index.html. Yes runs instead of shrinking — round n
+   costs n escapes before it can be clicked. No never moves. */
 
-   Yes shrinks each round and No does not. The last scale is the one that
-   matters: small enough to be the joke, never so small he cannot land it.
-   24px is the floor, and YES_MIN below is what holds it there. */
+var asks    = Array.prototype.slice.call(document.querySelectorAll('#proposal .ask'));
+var ROUNDS  = asks.length;
+var yesBtn  = document.getElementById('yes');
+var yesSlot = document.querySelector('.yes-slot');
+var noBtn   = document.getElementById('no');
+var round   = 1;
 
-var asks   = Array.prototype.slice.call(document.querySelectorAll('#proposal .ask'));
-var ROUNDS = asks.length;
-var YES_MIN = 0.38;            /* against a 64px button, ~24px at the end */
-var yesBtn = document.getElementById('yes');
-var noBtn  = document.getElementById('no');
-var round  = 1;
+var dodges    = 0;             /* escapes managed so far this round */
+var lastDodge = 0;
 
-function yesScale(n){
-  if (ROUNDS < 2) return 1;
-  /* eased rather than linear, so the first shrink is gentle and the last
-     one is the punchline */
-  var t = (n - 1) / (ROUNDS - 1);
-  return 1 - (1 - YES_MIN) * (t * t);
+var YES_EDGE  = 14;            /* closest it lands to a screen edge */
+var YES_SCARE = 132;           /* how near the pointer gets before it bolts */
+var YES_COOL  = 300;           /* ms, so one mouse sweep costs one escape */
+
+function msNow(){ return window.performance ? performance.now() : +new Date(); }
+
+function yesCaught(){ return dodges >= round; }
+
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+function gap(ax, ay, bx, by){
+  var dx = ax - bx, dy = ay - by;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+/* the button is pinned to the screen, so moving it is one transform */
+function putYes(x, y){
+  yesBtn.style.transform = 'translate(' + Math.round(x) + 'px, ' + Math.round(y) + 'px)';
+}
+
+/* home is the hole it left in the row, read fresh in case the row moved */
+function sendYesHome(){
+  var s = yesSlot.getBoundingClientRect();
+  putYes(s.left, s.top);
+}
+
+/* Two rings of candidates around the pointer, clamped on screen, any that
+   would land on No discarded. Furthest from the pointer wins. */
+function dodgeFrom(px, py){
+  var r = yesBtn.getBoundingClientRect();
+  var w = r.width, h = r.height;
+  var maxX = Math.max(YES_EDGE, window.innerWidth  - w - YES_EDGE);
+  var maxY = Math.max(YES_EDGE, window.innerHeight - h - YES_EDGE);
+  var no = noBtn.getBoundingClientRect();
+  var bx = null, by = null, best = -1;
+
+  for (var i = 0; i < 24; i++) {
+    var a = (i % 12) * (Math.PI / 6) + Math.random() * 0.5;
+    var d = i < 12 ? 240 : 420;
+    var x = clamp(px + Math.cos(a) * d - w / 2, YES_EDGE, maxX);
+    var y = clamp(py + Math.sin(a) * d - h / 2, YES_EDGE, maxY);
+
+    /* No has to stay reachable, so keep off it with a margin */
+    if (x < no.right + 16 && x + w > no.left - 16 &&
+        y < no.bottom + 16 && y + h > no.top - 16) continue;
+
+    /* capped, or it would only ever use the far corners */
+    var score = Math.min(gap(px, py, x + w / 2, y + h / 2), 460) + Math.random() * 90;
+    if (score > best) { best = score; bx = x; by = y; }
+  }
+
+  /* everything sat on No — tiny screen. Opposite corner. */
+  if (bx === null) {
+    bx = px > window.innerWidth  / 2 ? YES_EDGE : maxX;
+    by = py > window.innerHeight / 2 ? YES_EDGE : maxY;
+  }
+
+  putYes(bx, by);
+  dodges++;
+  lastDodge = msNow();
 }
 
 function setRound(n){
   round = n;
+  dodges = 0;
+  lastDodge = msNow();          /* a beat's grace, so the new line gets read */
   asks.forEach(function(p){
     p.classList.toggle('is-on', +p.getAttribute('data-round') === n);
   });
-  proposal.style.setProperty('--yes-scale', yesScale(n).toFixed(3));
+  sendYesHome();
 }
 
-yesBtn.addEventListener('click', function(){
+/* With a mouse he never touches it — it leaves as the pointer closes in. */
+if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
+  proposal.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    if (yesCaught() || msNow() - lastDodge < YES_COOL) return;
+    var r = yesBtn.getBoundingClientRect();
+    if (gap(e.clientX, e.clientY, r.left + r.width / 2, r.top + r.height / 2)
+        < YES_SCARE + r.width / 2) dodgeFrom(e.clientX, e.clientY);
+  });
+}
+
+yesBtn.addEventListener('click', function(e){
+  /* Escapes still owed, so the press is one of them. This is all a
+     touchscreen does, and it keeps the button reachable by keyboard. */
+  if (!yesCaught()) {
+    var r = yesBtn.getBoundingClientRect();
+    dodgeFrom(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+    return;
+  }
   if (round >= ROUNDS) { show(yesEnd); return; }
   setRound(round + 1);
 });
+
+/* The row moves when the window does: home if it hasn't run, otherwise
+   just dragged back inside the new screen. */
+function reseatYes(){
+  if (dodges === 0) { sendYesHome(); return; }
+  var r = yesBtn.getBoundingClientRect();
+  putYes(clamp(r.left, YES_EDGE, Math.max(YES_EDGE, window.innerWidth  - r.width  - YES_EDGE)),
+         clamp(r.top,  YES_EDGE, Math.max(YES_EDGE, window.innerHeight - r.height - YES_EDGE)));
+}
+window.addEventListener('resize', reseatYes);
+window.addEventListener('orientationchange', reseatYes);
+window.addEventListener('load', reseatYes);
 
 noBtn.addEventListener('click', function(){ show(noEnd); });
 

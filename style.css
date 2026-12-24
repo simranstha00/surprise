@@ -755,17 +755,29 @@ body.field-up .field-one {
   border-radius: 999px;
   cursor: pointer;
   padding: 0 34px;
+  min-width: 112px;              /* fixed, so .yes-slot can match it exactly */
   height: 64px;
   color: #fff;
   background: var(--accent);
 }
 
-/* Yes is the one that keeps getting away. Scaling the whole button keeps
-   its proportions and its text together; the transition is what makes the
-   shrink something he watches happen rather than something he finds. */
+/* Yes is pinned to the screen so it can run all of it. .yes-slot is the
+   hole it leaves in the row, and where card.js reads home from. */
+.yes-slot {
+  display: block;
+  width: 112px;
+  height: 64px;
+}
+
 #yes {
-  transform: scale(var(--yes-scale, 1));
-  transition: transform .45s cubic-bezier(.34, 1.3, .64, 1);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  /* card.js writes translate() in viewport coordinates */
+  transition: transform .26s cubic-bezier(.22, 1.08, .36, 1);
+  will-change: transform;
+  touch-action: manipulation;   /* no 300ms double-tap wait on a phone */
 }
 
 #no { background: #8a7680; }

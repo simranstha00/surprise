@@ -293,8 +293,8 @@ function placeholder(img, text){
        itself, then the four confirms below it.
 
        Add or remove an <p class="ask"> and the rounds follow —
-       the number of lines IS the number of rounds, and the Yes
-       button shrinks across however many there are.
+       the number of lines IS the number of rounds. Round n makes
+       Yes dodge the cursor n times before it can be clicked.
        ============================================================ -->
   <section id="proposal" class="scene">
     <div class="panel">
@@ -307,7 +307,8 @@ function placeholder(img, text){
       <p class="ask" data-round="5">last chance to change your mind.</p>
 
       <div class="choices">
-        <button id="yes">yes</button>
+        <!-- the slot holds Yes's place in the row while Yes is off running -->
+        <span class="yes-slot"><button id="yes">yes</button></span>
         <button id="no">no</button>
       </div>
     </div>
