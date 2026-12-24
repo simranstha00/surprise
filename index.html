@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- ============================================================
-     The title shows in his browser tab. Careful: he'll see this
-     before he sees anything else, so don't spoil the surprise.
-     ============================================================ -->
+<!-- His browser tab shows this before anything else — don't spoil it. -->
 <title>Surprise</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,18 +41,10 @@ function placeholder(img, text){
 
 <main id="app">
 
-  <!-- ============================================================
-       SCENE 1 — the loading screen
-       It waits until your drawings have actually finished downloading,
-       so the envelope never opens onto a half-loaded picture.
-       Change the words below to whatever you like.
-       ============================================================ -->
+  <!-- SCENE 1 — the loading screen. Waits for the drawings to download. Your words below. -->
   <section id="loading" class="scene is-active">
 
-    <!-- Your art behind the loading screen. Put it at assets/loading.png
-         If it isn't there, the whole block removes itself and he just gets
-         the plain dark background — a placeholder stretched across the
-         entire screen would look like something had gone wrong. -->
+    <!-- Loading art goes at assets/loading.png; the block removes itself if it is missing. -->
     <div class="load-art">
       <img class="load-bg" src="assets/loading.png" alt="" fetchpriority="high"
            onerror="this.parentNode.remove()">
@@ -66,17 +55,13 @@ function placeholder(img, text){
   </section>
 
 
-  <!-- ============================================================
-       SCENE 2 — the envelope
-       ============================================================ -->
+  <!-- SCENE 2 — the envelope -->
   <section id="scene" class="scene">
 
     <div id="envelope" role="button" tabindex="0" aria-label="Open the card">
       <div class="env-shell env-back"></div>
 
-      <!-- The goofy drawing that rises out of the envelope. It is also
-           the card's cover, so it's one file in two places.
-           Put it at assets/cover.png -->
+      <!-- The drawing that rises out of the envelope, and the card's cover: assets/cover.png -->
       <div class="letter">
         <img class="letter-art" src="assets/cover.png" alt=""
              onerror="placeholder(this, 'your goofy drawing goes here')">
@@ -90,33 +75,21 @@ function placeholder(img, text){
   </section>
 
 
-  <!-- ============================================================
-       SCENE 3 — the card itself
-       ============================================================ -->
+  <!-- SCENE 3 — the card itself -->
   <section id="book-scene" class="scene">
     <div id="book">
       <div class="page-under"></div>
 
       <div id="leaves">
 
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             THE COVER — the goofy drawing he just watched rise out of
-             the envelope. Same file as the one above, on purpose: it's
-             the same picture, so it has to be the same file.
-             The card starts closed on this. Leave it as it is.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <!-- THE COVER — same file as above, on purpose. The card starts closed on it; leave as is. -->
         <article class="leaf">
           <div class="face front face-art face-art-whole">
             <img src="assets/cover.png" alt=""
                  onerror="placeholder(this, 'your goofy drawing goes here')">
           </div>
 
-          <!-- SPREAD 1, LEFT HALF.
-               Careful: this is the BACK of the cover, and it is the page he
-               sees on the LEFT once he opens the card. A spread's two halves
-               live in two different <article> blocks — the left half is
-               always on the article BEFORE the one holding the right half.
-               Its partner is the next article down, marked SPREAD 1, RIGHT. -->
+          <!-- SPREAD 1, LEFT HALF — back of the cover. A spread's left half is always the article before its right. -->
           <div class="face back scrap scrap-left">
 
             <!-- the bunting. One span per letter; .brk starts a new string -->
@@ -126,9 +99,7 @@ function placeholder(img, text){
               <span>B</span><span>I</span><span>R</span><span>T</span><span>H</span><span>D</span><span>A</span><span>Y</span>
             </div>
 
-            <!-- Your photos. Put them at assets/photos/01.png and so on.
-                 Delete a tile or paste another one in — the cluster
-                 re-arranges itself and nothing else needs changing. -->
+            <!-- Your photos: assets/photos/01.png and up. Add or delete tiles; the cluster re-arranges itself. -->
             <div class="photo-cluster wide">
               <figure class="tile photo">
                 <img src="assets/photos/01.png" alt=""
@@ -138,9 +109,7 @@ function placeholder(img, text){
                 <img src="assets/photos/02.png" alt=""
                      onerror="placeholder(this, 'a photo of you two')">
               </figure>
-              <!-- a text card sitting in among the photos. Swap it back
-                   for a <figure class="tile photo"> if you'd rather have
-                   four pictures. -->
+              <!-- A text card among the photos — swap for <figure class="tile photo"> to have four pictures. -->
               <div class="tile note">
                 <p>it's been a year since i knew you heh!</p>
               </div>
@@ -154,11 +123,7 @@ function placeholder(img, text){
         </article>
 
 
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             SPREAD 1, RIGHT HALF  —  YOUR WORDS GO BELOW
-             This sits beside the banner-and-photos page above.
-             Replace the words inside each note. Keep the tags.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <!-- SPREAD 1, RIGHT HALF — YOUR WORDS. Replace the words in each note, keep the tags. -->
         <article class="leaf">
           <div class="face front scrap scrap-right">
 
@@ -183,18 +148,14 @@ function placeholder(img, text){
               <p class="signoff">my fav mosquito~<br>-much love, chibi</p>
             </div>
 
-            <!-- A sticker is a cutout with no frame. This one is drawn in
-                 CSS so the card looks finished with no art at all. Swap it
-                 for <img src="assets/your-sticker.png" alt=""> whenever
-                 you have one. -->
+            <!-- A frameless cutout drawn in CSS; swap for <img src="assets/your-sticker.png" alt=""> when you have art. -->
             <div class="tile sticker">
               <div class="sticker-heart"></div>
             </div>
 
           </div>
 
-          <!-- SPREAD 2, LEFT HALF — the quiet page beside your second
-               drawing. One note, so it doesn't compete with the picture. -->
+          <!-- SPREAD 2, LEFT HALF — one note, so it does not compete with the drawing opposite. -->
           <div class="face back scrap scrap-quiet">
             <div class="tile note">
               <p>and one more thing, Enjoy your special day!</p>
@@ -203,39 +164,19 @@ function placeholder(img, text){
         </article>
 
 
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             SPREAD 2, RIGHT HALF — your second drawing, filling the page.
-             Put it at assets/last-page.gif
-             Want a page with a photo and a caption instead? README.md
-             has that block to copy.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <!-- SPREAD 2, RIGHT HALF — your second drawing: assets/last-page.gif (README.md has a photo+caption block). -->
         <article class="leaf">
           <div class="face front face-art face-art-centred">
             <img src="assets/last-page.gif" alt=""
                  onerror="placeholder(this, 'your second drawing goes here')">
           </div>
 
-          <!-- The inside of the back cover. Bare on purpose: he only ever
-               glimpses it as the card swings shut. A note tile would work
-               here if you want one. -->
+          <!-- Inside of the back cover. Bare on purpose — he only glimpses it as the card shuts. -->
           <div class="face back"></div>
         </article>
 
 
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             THE BACK COVER — the card shuts onto this.
-
-             data-back is what makes the card close here rather than just
-             show one more page: the blank page beside it disappears and
-             it sits alone in the middle, the same way the front cover
-             does before he opens it.
-
-             Put your art at assets/back-cover.png — portrait, like the
-             front cover.
-
-             If you add more pages, add them ABOVE this one. This is the
-             back of the card; nothing comes after it.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <!-- THE BACK COVER — assets/back-cover.png, portrait. data-back is what shuts the card here; add pages ABOVE it. -->
         <article class="leaf" data-back>
           <div class="face front face-art">
             <img src="assets/back-cover.png" alt=""
@@ -244,12 +185,7 @@ function placeholder(img, text){
           <div class="face back"></div>
         </article>
 
-        <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-             TO ADD ANOTHER PAGE: copy one of the <article class="leaf">
-             blocks above — from <article> all the way to </article> —
-             and paste it ABOVE the back cover, not here.
-             The page turning sorts itself out. You don't touch card.js.
-             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+        <!-- TO ADD A PAGE: copy an <article class="leaf"> block above and paste it ABOVE the back cover. -->
 
       </div><!-- /#leaves -->
 
@@ -260,10 +196,7 @@ function placeholder(img, text){
       <span id="counter"></span>
       <button id="next" aria-label="Next page">&#8250;</button>
 
-      <!-- Only ever shown on the back cover, once the card has shut. It is
-           its own button rather than the › arrow on purpose: turning a page
-           and leaving the card are different enough that sharing one control
-           would get it mis-clicked at the worst moment. -->
+      <!-- Its own button, not the › arrow: turning a page and leaving the card should not share a control. -->
       <button id="onward">there's more &#8250;</button>
     </nav>
 
@@ -271,31 +204,13 @@ function placeholder(img, text){
   </section>
 
 
-  <!-- ============================================================
-       SCENE 4 — the cutouts, all over the screen
-
-       Her drawings go in assets/popups/ as 01.png, 02.png and so on.
-       Three to five of them; the screen fills with copies either way.
-       They are built by card.js rather than written out here, because
-       there are two dozen of them and that is a lot of tags to read
-       past when you are looking for your own words.
-       ============================================================ -->
+  <!-- SCENE 4 — the cutouts. Her drawings go in assets/popups/ as 01.png and up; card.js builds the copies. -->
   <section id="field" class="scene">
     <div id="field-art" aria-hidden="true"></div>
   </section>
 
 
-  <!-- ============================================================
-       SCENE 5 — the question
-
-       YOUR WORDS. The question, then one line per round of
-       are-you-sure. He gets five yeses in total: the question
-       itself, then the four confirms below it.
-
-       Add or remove an <p class="ask"> and the rounds follow —
-       the number of lines IS the number of rounds. Round n makes
-       Yes dodge the cursor n times before it can be clicked.
-       ============================================================ -->
+  <!-- SCENE 5 — the question. YOUR WORDS: one .ask line per round, and round n makes Yes dodge n times. -->
   <section id="proposal" class="scene">
     <div class="panel">
       <h2>would you still love me if i was a worm?</h2>
@@ -315,12 +230,7 @@ function placeholder(img, text){
   </section>
 
 
-  <!-- ============================================================
-       SCENE 6 — he said yes
-
-       The real surprise is not on this screen. This line is the
-       handover: everything up to here has been the walk towards it.
-       ============================================================ -->
+  <!-- SCENE 6 — he said yes. The real surprise is not on this screen; this line is the handover. -->
   <section id="yes-end" class="scene">
     <div class="panel">
       <h2>check your dms for the surprise</h2>
@@ -329,24 +239,13 @@ function placeholder(img, text){
       <button class="restart">open it again</button>
     </div>
 
-    <!-- The reaction that turns up beside the words, and keeps moving while
-         he reads them. Put yours at assets/yes-ending.gif — square, around
-         800 x 800, transparent background. It comes after the panel so the
-         line lands first and the gif is the answer to it. If the file isn't
-         there the img removes itself and the panel re-centres, so the ending
-         still reads on its own. -->
+    <!-- Goes beside the words: assets/yes-ending.gif, square and transparent. Removes itself if missing. -->
     <img id="yes-art" src="assets/yes-ending.gif" alt=""
          onerror="this.remove()">
   </section>
 
 
-  <!-- ============================================================
-       SCENE 7 — he said no
-
-       No sits there at full size the whole way through, so he can
-       reach it at any point and probably will, at least once. The
-       way back is why that is funny rather than final.
-       ============================================================ -->
+  <!-- SCENE 7 — he said no. No stays full size throughout; the way back is what makes it funny. -->
   <section id="no-end" class="scene">
     <div class="panel">
       <h2>okay i see how it is</h2>

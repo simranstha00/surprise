@@ -1,6 +1,4 @@
-/* ==========================================================
-   Birthday card
-   ========================================================== */
+/* Birthday card */
 
 :root {
   /* ---- the palette (change these) ---- */
@@ -19,11 +17,7 @@
   --env-w: 430px;
   --env-h: 282px;
 
-  /* The shape of a card page: its width over its height. It comes from
-     #book (1080 x 680) and #leaves being half of it — 540 / 680. The
-     drawing in the envelope is cut to this same shape so that when it
-     grows onto the cover it only moves and scales, never re-crops.
-     Change #book's size and change this to match. */
+  /* A page's width over its height — from #book 1080x680 with #leaves half of it; change both together. */
   --card-ar: .794;
 }
 
@@ -32,11 +26,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  /* Her pattern, tiled, with the dark room washed over the top of it. The
-     wash is what keeps the card readable: at full strength the pattern
-     competes with the cream pages and swallows the shadow under them.
-     The flat colour underneath means a missing background.jpg degrades to
-     the plain dark room rather than to white. */
+  /* Her pattern tiled, with the dark room washed over it so the cream pages stay readable. */
   background-color: var(--bg);
   background-image:
     radial-gradient(ellipse at 50% 35%, rgba(42,33,53,.62), rgba(27,23,36,.86) 70%),
@@ -51,9 +41,7 @@ html, body {
 #app { height: 100%; }
 
 
-/* ==========================================================
-   SCENES — only one is on screen at a time
-   ========================================================== */
+/* SCENES — only one is on screen at a time */
 
 .scene {
   position: fixed;
@@ -65,14 +53,7 @@ html, body {
   pointer-events: none;
   transition: opacity .7s ease;
 
-  /* A scene that doesn't fit — a long letter, a short laptop, a window
-     dragged small — scrolls instead of being cut off.
-
-     `safe` is the whole trick. A centred flex child that is bigger than
-     its box overflows equally at both ends, and the half above the top
-     edge can't be scrolled back to: the scrollbar only reaches downwards.
-     `safe center` centres while there is room and gives way to the start
-     edge the moment there isn't, so everything stays reachable. */
+  /* `safe center` centres while there is room and gives way at the top edge when there is not, so an overflowing scene stays scrollable. */
   overflow: auto;
   align-items: safe center;
   justify-content: safe center;
@@ -82,9 +63,7 @@ html, body {
 
 /* ---------------- Scene 1: loading ---------------- */
 
-/* Your art, filling the screen behind the words. It's first in the
-   document and marked high priority so it arrives before anything else —
-   the loading screen waits for every image, so it can't turn up late. */
+/* First in the document and high priority, so it beats the loading screen's wait on every image. */
 .load-art {
   position: absolute;
   inset: 0;
@@ -97,17 +76,13 @@ html, body {
   object-fit: cover;      /* fill the window, crop rather than squash */
   display: block;
 }
-/* A soft darkening over the art so the words stay readable on top of it,
-   whatever you draw. It lives on the same block as the image, so when the
-   image is missing and the block removes itself, this goes with it and the
-   plain background is exactly as it was. */
+/* Darkens the art so the words stay readable; on the same block, so it leaves with a missing image. */
 .load-art::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    /* a soft pool right behind the words, so they hold up even if your art
-       is bright in the middle */
+    /* a soft pool behind the words, in case your art is bright in the middle */
     radial-gradient(ellipse 34% 24% at 50% 50%, rgba(27,23,36,.66), rgba(27,23,36,0) 72%),
     /* and a gentle vignette over the rest of it */
     radial-gradient(ellipse at 50% 50%, rgba(27,23,36,.34), rgba(27,23,36,.74) 80%),
@@ -168,11 +143,7 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
   box-shadow: 0 34px 70px rgba(0,0,0,.5);
 }
 
-/* The drawing, sitting INSIDE the envelope: above the back, below the front.
-   It is the shape of a card page, not the shape of the envelope — a tall
-   card standing in a wide envelope, the way a real one does. That is what
-   lets it settle onto the cover later without changing shape. Sized to stay
-   fully hidden behind the flap and the pocket while the envelope is sealed. */
+/* The drawing inside the envelope: page-shaped, not envelope-shaped, so it settles onto the cover without re-cropping. */
 .letter {
   position: absolute;
   left: 0; right: 0; margin: 0 auto;      /* centred across the envelope */
@@ -188,8 +159,7 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
   transition: transform .9s cubic-bezier(.2,.85,.3,1) .5s,
               border-radius .5s ease;
 }
-/* Same drawing as the cover, so it is fitted the same way — whole, and
-   standing on the bottom edge. See .face-art-whole further down. */
+/* Same drawing as the cover, fitted the same way — see .face-art-whole below. */
 .letter-art, .letter .ph { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 
 .env-front {
@@ -229,35 +199,27 @@ body:not(.lifted) #envelope:hover { transform: translateY(-9px); }
 body.lifted .env-flap   { transform: rotateX(178deg); z-index: 0; }
 body.lifted .letter     { transform: translateY(calc(var(--env-h) * -.42)); }
 
-/* ---- step two: it breaks out of the envelope and settles onto the cover ----
-   card.js measures where the cover actually is, at the moment he clicks, and
-   puts the answer in the three properties below. Because the drawing is
-   already the cover's shape, this is only a move and a scale — the picture
-   never re-crops, so the card can fade in underneath it without a seam. */
+/* Step two: card.js measures the cover at click time and fills in the three properties below. */
 
 body.opened .env-shell  { opacity: 0; }
 body.opened #prompt     { opacity: 0; }
 body.opened .letter {
   transform: translate(var(--cover-x, 0px), var(--cover-y, 0px)) scale(var(--cover-scale, 2.6));
-  /* the cover's own corners. The radius is scaled up with everything else,
-     so card.js divides it down to land on the cover's real 7px */
+  /* the cover's real 7px corners, scaled up here and divided back down by card.js */
   border-radius: 0 var(--cover-radius, 3px) var(--cover-radius, 3px) 0;
   z-index: 9;
   transition: transform .95s cubic-bezier(.3,.9,.3,1), border-radius .6s ease;
 }
 
 
-/* ==========================================================
-   Scene 3: the card
-   ========================================================== */
+/* Scene 3: the card */
 
 #book {
   position: relative;
   width:  min(1080px, 92vw);
   height: min(680px, 76vh);
   perspective: 2400px;
-  /* the same pace as a page turn, so the card opens out as the cover
-     swings rather than before it */
+  /* a page turn's pace, so the card opens out as the cover swings */
   transition: transform .95s cubic-bezier(.35,.08,.25,1);
 }
 
@@ -271,11 +233,7 @@ body.opened .letter {
   transition: opacity .95s cubic-bezier(.35,.08,.25,1);
 }
 
-/* ---- a card nobody has opened yet, and a card he has finished ----
-   Just the one panel, centred, with nothing beside it. The blank
-   left-hand page would otherwise make a closed card read as an open
-   book. The same three rules do both ends: 'shut' on the front cover
-   before he opens it, 'closed' on the back cover once he's through. */
+/* 'shut' on the front cover and 'closed' on the back: one centred panel, so neither end reads as an open book. */
 
 body.shut .page-under,
 body.closed .page-under { opacity: 0; }
@@ -377,18 +335,14 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
   object-position: center bottom;
 }
 
-/* Same thing, but sitting in the middle of the page instead of standing on
-   its bottom edge. For a picture that isn't the shape of a page — a square
-   drawing, a gif — so none of it gets cropped away. */
+/* Centred rather than standing on its bottom edge, for art that is not page-shaped. */
 .face-art-centred img, .face-art-centred .ph {
   object-fit: contain;
   object-position: center;
 }
 
 
-/* ==========================================================
-   SCRAPBOOK PAGES — pages made of tiles instead of paragraphs
-   ========================================================== */
+/* SCRAPBOOK PAGES — pages made of tiles instead of paragraphs */
 
 .face.scrap {
   display: grid;
@@ -426,8 +380,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
   transform: rotate(var(--rot, 0deg));
 }
 
-/* Hand-placed, with no effort from you: every tile gets a small tilt by
-   its position. Override any one of them with style="--rot:-3deg". */
+/* Every tile gets a tilt from its position; override one with style="--rot:-3deg". */
 .scrap .tile:nth-child(1) { --rot: -1.2deg; }
 .scrap .tile:nth-child(2) { --rot:  1.1deg; }
 .scrap .tile:nth-child(3) { --rot: -0.8deg; }
@@ -472,9 +425,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 
 
 /* ---- photos ---- */
-/* Two rows that split whatever height the page has left over. They used
-   to be auto, which let a tile ask for more room than the row had and
-   get its bottom sliced off by the overflow below. */
+/* Two equal rows: auto let a tile outgrow its row and get its bottom sliced off. */
 .photo-cluster {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -495,10 +446,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
   min-height: 0;
   overflow: hidden;
 }
-/* The picture takes the height the frame actually has and sits whole
-   inside it, so nothing is cropped whatever shape the photo is — a tall
-   phone shot and a wide one both arrive intact. The tint is what you see
-   in the leftover strip; it reads as the mount behind a print. */
+/* The photo sits whole in the frame's height so nothing crops; the tint reads as the mount. */
 .tile.photo img, .tile.photo .ph {
   display: block;
   width: 100%;
@@ -570,9 +518,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
 }
 
 
-/* ==========================================================
-   THE BLOOM
-   ========================================================== */
+/* THE BLOOM */
 
 #field-art {
   position: absolute;
@@ -593,9 +539,7 @@ body.closed .leaf[data-back] .face.front { box-shadow: 0 30px 70px rgba(0,0,0,.5
     scale(.06);
   opacity: 0;
 
-  /* out and up, overshooting a touch at the end the way a thrown thing
-     settles. Opacity is quick and early: it should be visible for almost
-     the whole journey, not fade in at the end. */
+  /* out and up, overshooting a touch; opacity lands early so it is visible for the journey */
   transition:
     transform 1.05s cubic-bezier(.22, .72, .3, 1.02),
     opacity .28s ease-out;
@@ -606,8 +550,7 @@ body.field-up .field-one {
   opacity: 1;
 }
 
-/* the cutout itself just fills its holder now — the fold-and-spring it
-   used to do belonged to a pop-up standing on a page, not to this */
+/* the cutout just fills its holder — the old fold-and-spring belonged to a pop-up on a page */
 .popup-art {
   position: absolute;
   inset: 0;
@@ -617,8 +560,7 @@ body.field-up .field-one {
   filter: drop-shadow(0 14px 18px rgba(27,23,36,.5));
 }
 
-/* a placeholder cutout is a square of stripes, so the screen still fills
-   and still animates before any art exists */
+/* a placeholder cutout is a square of stripes, so the screen fills before any art exists */
 .field-one .ph {
   min-height: 0;
   height: 100%;
@@ -708,12 +650,7 @@ body.field-up .field-one {
 #again:hover { opacity: .8; }
 
 
-/* ==========================================================
-   The question, and the two endings
-
-   The panel is the card's own paper, so this reads as one more
-   page rather than as a form that turned up at the end.
-   ========================================================== */
+/* The question and the two endings — the panel is the card's own paper, so it reads as one more page. */
 
 .panel {
   max-width: 620px;
@@ -733,8 +670,7 @@ body.field-up .field-one {
 
 .panel p { color: var(--ink); font-size: 1.22rem; line-height: 1.5; margin: 0; }
 
-/* One round's line is showing at a time. They are all in the markup so
-   she can read them in order; .is-on is the one on screen. */
+/* One round's line at a time; all of them are in the markup and .is-on is the one showing. */
 #proposal .ask {
   display: none;
   min-height: 1.6em;
@@ -780,8 +716,7 @@ body.field-up .field-one {
   background: var(--accent);
 }
 
-/* Yes is pinned to the screen so it can run all of it. .yes-slot is the
-   hole it leaves in the row, and where card.js reads home from. */
+/* Yes is pinned to the screen so it can run all of it; .yes-slot is the hole it leaves in the row. */
 .yes-slot {
   display: block;
   width: 112px;
@@ -815,10 +750,7 @@ body.field-up .field-one {
 }
 .panel .back:hover { color: var(--ink); }
 
-/* Out of the panel and down to the bottom middle of the screen, where
-   "open it again" already lives under the card. Same control, same place,
-   whichever screen he is on — and it keeps the panel to the words and the
-   two buttons that belong to the question. */
+/* Down to the bottom middle, where "open it again" already lives under the card. */
 .panel .restart {
   position: fixed;
   left: 50%;
@@ -864,9 +796,7 @@ body.field-up .field-one {
 }
 
 
-/* ==========================================================
-   The placeholder you see until your drawings exist
-   ========================================================== */
+/* The placeholder you see until your drawings exist */
 
 .ph {
   display: flex;
@@ -886,14 +816,11 @@ body.field-up .field-one {
 }
 
 
-/* ==========================================================
-   Small windows — not the intended experience, but it must work
-   ========================================================== */
+/* Small windows — not the intended experience, but it must work */
 
 @media (max-width: 860px), (max-height: 620px) {
   :root { --env-w: 310px; --env-h: 204px; }
-  /* 66vh not 72vh: the controls row is two lines tall here, and the column
-     has to finish above "open it again" rather than on top of it. */
+  /* 66vh not 72vh: the controls row is two lines here and must finish above "open it again". */
   #book { width: 94vw; height: 66vh; perspective: 1600px; }
   #leaves { width: 100%; }          /* one page at a time, no spread */
   /* already a single page, nothing to centre */
@@ -904,9 +831,7 @@ body.field-up .field-one {
   .face p  { font-size: 1.05rem; }
   .page-under::after { display: none; }
 
-  /* A spread needs two pages side by side and there is only room for one,
-     so the halves become two pages he turns through one after the other.
-     Tiles stack in a single column rather than being crushed into two. */
+  /* No room for two pages side by side, so a spread's halves become two pages he turns through. */
   .face.scrap { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 26px 22px; }
   .photo-cluster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile.note p { font-size: 1.12rem; }
@@ -918,8 +843,7 @@ body.field-up .field-one {
   #onward {
     position: static;
     transform: none;
-    /* its own full-width line: flex-basis wins over width here, and a
-       wide pill is the right shape for a primary action on a phone */
+    /* its own full-width line: flex-basis beats width here, and a wide pill suits a phone */
     flex-basis: 100%;
     margin: 0 auto;
     font-size: .92rem;
@@ -928,8 +852,7 @@ body.field-up .field-one {
 
   /* the panel breathes less so it fits a phone */
   .panel { padding: 34px 26px; }
-  /* and the drawing comes down with it — same height as the panel, which
-     is 202px once the padding above has shrunk */
+  /* the drawing matches the panel's height, 202px once the padding has shrunk */
   #yes-art { height: 202px; }
   .panel h2 { font-size: 1.8rem; }
   #proposal .ask { font-size: 1.25rem; }
@@ -945,12 +868,10 @@ body.field-up .field-one {
 @media (prefers-reduced-motion: reduce) {
   .leaf, .letter, .env-flap, .scene, .load-dots span,
   #book, .page-under, .leaf:first-child .face.front,
-  /* the cutouts are simply already in place — no bloom, no stagger, and
-     the field still hands over on its own timer */
+  /* the cutouts are already in place — no bloom, no stagger */
   .popup-art, .field-one, #yes, #proposal .ask.is-on {
     transition-duration: .01ms !important;
-    /* the delays go too, or the closed card still waits out the stack's
-       fade on a machine that asked for no motion at all */
+    /* delays go too, or a closed card waits out the stack's fade */
     transition-delay: 0s !important;
     animation: none !important;
   }

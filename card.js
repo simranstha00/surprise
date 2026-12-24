@@ -1,12 +1,4 @@
-/* ==========================================================
-   The sequence and the page turning.
-
-   You shouldn't need to edit this file. All your content and
-   your words live in index.html, and the colours in style.css.
-
-   The one thing you might want to change is MIN_LOAD_MS below —
-   the shortest time the loading screen stays up.
-   ========================================================== */
+/* The sequence and the page turning — your words live in index.html, colours in style.css. MIN_LOAD_MS below is the one knob. */
 
 var MIN_LOAD_MS = 900;         /* never flash by faster than this */
 var MAX_LOAD_MS = 6000;        /* give up waiting after this and go anyway */
@@ -39,8 +31,7 @@ var page  = 0;                 /* which leaf is face up on the right */
 var busy  = false;             /* true while something is animating */
 var timers = [];
 
-/* The back cover, found the same way. The card shuts onto it the way it
-   started shut on the front one. */
+/* The back cover, found the same way: the card shuts onto it as it started shut on the front. */
 var backLeaf = document.querySelector('.leaf[data-back]');
 var backPage = backLeaf ? leaves.indexOf(backLeaf) : -1;
 
@@ -59,10 +50,7 @@ function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
 /* ---------- the loading screen ----------------------------- */
 
-/* Hold on the loading screen until every drawing and photo has really
-   finished downloading, so the envelope never opens onto a half-loaded
-   picture on his machine. Then step to the envelope on its own — his
-   first click should be the envelope itself. */
+/* Hold the loading screen until every image has really decoded, then step to the envelope on its own. */
 
 function whenImagesReady(done){
   var pending = Array.prototype.slice.call(document.images)
@@ -113,28 +101,18 @@ function openEnvelope(){
   if (!body.classList.contains('opened')) {
     busy = true;
 
-    /* Where the drawing is now, and where the cover is sitting. Measured
-       here, when he clicks — not when the page loaded — because he may have
-       resized the window in between. The card scene is invisible at this
-       point but it is laid out, so the cover can be measured, and it is
-       already 'shut', so what we measure is the centred cover he's about
-       to land on. */
+    /* Measured on click, not at load, in case he resized; the card is invisible but laid out, and already 'shut'. */
     var from = letter.getBoundingClientRect();
     var to   = leaves[0].getBoundingClientRect();
 
-    /* The drawing is lifted, so take the lift back off to find where it
-       sits untransformed — that's what the final transform is measured from. */
+    /* take the lift back off to find where it sits untransformed — the final transform is measured from there */
     var lift  = new DOMMatrixReadOnly(getComputedStyle(letter).transform);
     var w     = letter.offsetWidth  || 1;
     var h     = letter.offsetHeight || 1;
     var fromX = from.left - lift.m41 + w / 2;
     var fromY = from.top  - lift.m42 + h / 2;
 
-    /* Whichever of width and height fits. On his laptop the drawing and the
-       cover are the same shape, so both come out the same and it lands
-       exactly. In a narrow window the card drops to one wide page instead of
-       a spread, and taking the smaller keeps the whole drawing on screen and
-       centred rather than letting it overshoot. */
+    /* Whichever of width and height fits: the smaller keeps the whole drawing on screen in a narrow window. */
     var scale = Math.min(to.width / w, to.height / h);
     var root  = document.documentElement.style;
     root.setProperty('--cover-scale',  scale.toFixed(4));
@@ -160,10 +138,7 @@ envelope.addEventListener('keydown', function(e){
 
 /* ---------- the field of cutouts --------------------------- */
 
-/* Her cutouts live at assets/popups/01.png and up. Rather than ask her to
-   list them anywhere, we try a few and keep whichever actually decode, so
-   dropping in three files or five both work and neither needs a code edit.
-   A name that 404s resolves false and is simply left out. */
+/* Try a few names under assets/popups/ and keep whichever actually decode, so three files or five both work. */
 
 var POPUP_TRIES = 6;           /* 01..06; she was asked for three to five */
 var fieldBuilt  = false;
@@ -189,13 +164,7 @@ function findCutouts(cb){
   }
 }
 
-/* A scatter that looks strewn by hand but lands in the same place every
-   time, so a layout she dislikes can be nudged rather than re-rolled.
-
-   mulberry32: it stays inside 32-bit integers the whole way. The obvious
-   LCG does not — seed * 1103515245 runs past the 2^53 where doubles stop
-   counting exactly, and the values it returns after that are not the
-   sequence anyone intended. */
+/* Seeded, so a layout she dislikes can be nudged rather than re-rolled. mulberry32 because the obvious LCG runs past 2^53. */
 function seeded(a){
   return function(){
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -205,18 +174,7 @@ function seeded(a){
   };
 }
 
-/* Where the cutouts go.
-
-   Scattering them at random is what you reach for first, and it clumps:
-   with two dozen of them you reliably get a clot of six in one corner and
-   a bare stretch somewhere else, because that is what uniform random
-   looks like at this count.
-
-   So the screen is divided into a cell per cutout and each one is jittered
-   inside its own cell. Every part of the screen gets one, nothing lands on
-   top of anything else, and it still reads as strewn rather than ruled.
-   The cells are dealt out in shuffled order so the wave does not sweep
-   from one side to the other. */
+/* A cell per cutout, each jittered inside its own — uniform random clumps at this count. Cells dealt shuffled so the wave is not a sweep. */
 function scatterCells(count, rand){
   var cols = Math.max(1, Math.ceil(Math.sqrt(count * 1.5)));
   var rows = Math.max(1, Math.ceil(count / cols));
@@ -230,8 +188,7 @@ function scatterCells(count, rand){
     for (var c = 0; c < cols; c++) cells.push([c, r]);
   }
 
-  /* Fisher-Yates, on the same seeded source so the whole layout stays
-     reproducible */
+  /* Fisher-Yates on the same seeded source, so the whole layout stays reproducible */
   for (var i = cells.length - 1; i > 0; i--) {
     var j = Math.floor(rand() * (i + 1));
     var tmp = cells[i]; cells[i] = cells[j]; cells[j] = tmp;
@@ -264,18 +221,14 @@ function buildField(srcs){
     holder.style.setProperty('--size', (90 + Math.round(rand() * 150)) + 'px');
     holder.style.setProperty('--tilt', (-14 + rand() * 28).toFixed(1) + 'deg');
 
-    /* Where it starts: all of them together, just below the bottom middle
-       of the screen. These are the offsets back to that point from where
-       the copy will finish, so each one travels its own direction outward
-       and the whole thing opens like a bloom rather than a slide. */
+    /* Offsets back to the start below the bottom middle, so each copy travels outward and it opens like a bloom. */
     holder.style.setProperty('--dx', (50 - leftPct).toFixed(2) + 'vw');
     holder.style.setProperty('--dy', (104 - topPct).toFixed(2) + 'vh');
 
     /* a little spin on the way out, so they turn as they travel */
     holder.style.setProperty('--spin', (-40 + rand() * 80).toFixed(1) + 'deg');
 
-    /* the wave: each one a little after the last, shuffled so it does not
-       read as a sweep from one corner */
+    /* the wave: each one a little after the last, shuffled so it is not a sweep from one corner */
     holder.style.transitionDelay = (rand() * BLOOM_STAGGER).toFixed(2) + 's';
 
     if (srcs.length) {
@@ -295,14 +248,7 @@ function buildField(srcs){
   }
 }
 
-/* Shows the field, fills it, lets the wave run, then goes on to the
-   question by itself.
-
-   The handover is a timer, deliberately. transitionend would be the
-   obvious hook and it is a trap: under prefers-reduced-motion the folds
-   are 0.01ms and the events can coalesce, and a cutout whose art never
-   decodes may not animate at all — either way he would be stranded on a
-   screen of drawings with no way forward. */
+/* The handover is a timer, not transitionend: under reduced motion the folds are 0.01ms and art that never decodes may not animate at all. */
 function startField(){
   show(field);
   if (fieldBuilt) { armHandover(); return; }
@@ -311,11 +257,7 @@ function startField(){
     buildField(srcs);
     fieldBuilt = true;
 
-    /* Reading a layout property forces the browser to commit the copies in
-       their folded state, so there is something for the fold to animate
-       from. requestAnimationFrame would be the usual way and it is not
-       dependable here: it stops firing in a tab that is not painting, and
-       the handover must not be hostage to that. */
+    /* Reading a layout property commits the folded state so the fold has something to animate from — rAF stops firing in a tab that is not painting. */
     void document.getElementById('field-art').offsetHeight;
 
     body.classList.add('field-up');
@@ -334,8 +276,7 @@ function goToProposal(){
   show(proposal);
 }
 
-/* How long the bloom takes, start to rest. These two have to agree with
-   the transition on .field-one in style.css. */
+/* How long the bloom takes; these two have to agree with the transition on .field-one in style.css. */
 var BLOOM_STAGGER = 1.15;      /* seconds between the first and the last */
 var BLOOM_TRAVEL  = 1.05;      /* seconds for one cutout to reach its place */
 var BLOOM_HOLD    = 1.1;       /* a beat to look at it before the question */
@@ -348,9 +289,7 @@ field.addEventListener('click', goToProposal);
 
 /* ---------- the question ---------------------------------- */
 
-/* Five yeses: the question, then four confirms. Rounds = however many
-   .ask lines are in index.html. Yes runs instead of shrinking — round n
-   costs n escapes before it can be clicked. No never moves. */
+/* Five yeses: the question then four confirms, one per .ask line. Round n costs n escapes before Yes can be clicked; No never moves. */
 
 var asks    = Array.prototype.slice.call(document.querySelectorAll('#proposal .ask'));
 var ROUNDS  = asks.length;
@@ -390,8 +329,7 @@ function sendYesHome(){
   putYes(s.left, s.top);
 }
 
-/* Two rings of candidates around the pointer, clamped on screen, any that
-   would land on No discarded. Furthest from the pointer wins. */
+/* Two rings of candidates around the pointer, clamped on screen, any landing on No discarded; furthest wins. */
 function dodgeFrom(px, py){
   var r = yesBtn.getBoundingClientRect();
   var w = r.width, h = r.height;
@@ -450,8 +388,7 @@ if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
 }
 
 yesBtn.addEventListener('click', function(e){
-  /* Escapes still owed, so the press is one of them. This is all a
-     touchscreen does, and it keeps the button reachable by keyboard. */
+  /* Escapes still owed, so the press is one of them — this is all a touchscreen does, and it keeps the button reachable by keyboard. */
   if (!yesCaught()) {
     var r = yesBtn.getBoundingClientRect();
     dodgeFrom(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
@@ -461,8 +398,7 @@ yesBtn.addEventListener('click', function(e){
   setRound(round + 1);
 });
 
-/* The row moves when the window does: home if it hasn't run, otherwise
-   just dragged back inside the new screen. */
+/* The row moves when the window does: home if it has not run, otherwise dragged back inside the new screen. */
 function reseatYes(){
   if (dodges === 0) { sendYesHome(); return; }
   var r = yesBtn.getBoundingClientRect();
@@ -475,8 +411,7 @@ window.addEventListener('load', reseatYes);
 
 noBtn.addEventListener('click', function(){ show(noEnd); });
 
-/* The way back out of either ending. Back to the first round rather than
-   the one he left: he is being asked again, not resuming a transaction. */
+/* Back to the first round rather than the one he left: he is being asked again, not resuming a transaction. */
 Array.prototype.forEach.call(
   document.querySelectorAll('.back'),
   function(btn){
@@ -499,32 +434,17 @@ function resetAct(){
 
 /* ---------- turning the pages ----------------------------- */
 
-/* While nothing has been turned, the card is still closed on its cover:
-   body gets 'shut', and style.css hides the blank left-hand page and
-   centres the cover so it reads as a card rather than an open book.
-   update() runs at load, at the start of every turn and from 'open it
-   again', which is exactly when that can change. */
+/* 'shut' while nothing is turned, so style.css centres the cover and hides the blank left-hand page. */
 
 function stack(){
   var n = leaves.length;
   leaves.forEach(function(leaf, i){
-    /* Turned pages pile up on the left, untouched ones on the right, and
-       the two piles get RANGES THAT CANNOT MEET: turned sit at 0..n-1,
-       untouched at n+1..2n. They used to share 1..n, which put a page he
-       had already turned level with — or above — the page he was on.
-       Side by side on a spread that is invisible, but the moment the card
-       centres a single page (shut, closed, or a narrow window) the old
-       page was free to draw over the new one. */
+    /* Turned pages at 0..n-1, untouched at n+1..2n — sharing 1..n let a page he had turned draw over the one he was on. */
     leaf.style.zIndex = leaf.classList.contains('turned') ? i : 2 * n - i;
   });
 }
 
-/* One click remembered while a page is in the air. A turn takes TURN_MS,
-   which is most of a second, and anyone going back and forth through the
-   card clicks faster than that — every one of those clicks used to be
-   thrown away, so the card just ignored him. Holding one means the second
-   click lands as soon as the first page settles. Only ONE: mashing the
-   button should not wind up a queue that keeps turning after he stops. */
+/* One click remembered while a page is in the air, and only one: mashing should not wind up a queue. */
 var pending = 0;
 
 function turn(dir){
@@ -580,8 +500,7 @@ book.addEventListener('click', function(e){
 
 /* ---------- open it again --------------------------------- */
 
-/* "open it again" exists in the card and once more in each ending, so
-   neither ending is a dead end. They all do the same thing. */
+/* "open it again" is in the card and once more in each ending, so neither ending is a dead end. */
 Array.prototype.forEach.call(
   document.querySelectorAll('#again, .restart'),
   function(btn){ btn.addEventListener('click', startOver); }
@@ -598,8 +517,7 @@ function startOver(){
   update();
   body.classList.remove('lifted', 'opened');
   prompt.textContent = 'click to open';
-  /* straight back to the sealed envelope — everything's loaded by now,
-     so there's nothing to wait for and no loading screen to sit through */
+  /* straight back to the sealed envelope — everything is loaded by now, so there is nothing to wait for */
   show(scene);
 }
 
